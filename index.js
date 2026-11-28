@@ -413,7 +413,7 @@ const FRESH_POST_FIELDS = [
   'imessageImage','imessageAvatarImg','skinImg','pubImages',
 ];
 function beginMessageDraft(messageId,draftKey='chat') {
-  const chat = ctx().chat;
+  const chat = currentChatKey();
   if(st.lastOpenedChat===chat && st.lastOpenedMessageId===messageId)return;
   saveMessageDraft();
   const p=store().cur;
@@ -433,6 +433,13 @@ function beginMessageDraft(messageId,draftKey='chat') {
   st.lastOpenedMessageId=messageId;
   st.draftKey=draftKey;
   persist();
+}
+// 当前聊天的身份：用聊天文件 ID 判断。酒馆换聊天时 chat 数组常常是同一个对象（只换内容），
+// 不能用数组本身来判断是不是同一个聊天。
+function currentChatKey(){
+  const c=ctx();let id='';
+  try{id=String(c.getCurrentChatId?.()||c.chatId||c.chatName||'');}catch(_){}
+  return id||c.chat||null;
 }
 // 文字绑定到哪里：当前聊天里的消息、选句、本聊天的收藏 → 绑定在这个聊天上（同一个聊天里美化哪条都沿用）；
 // 别的聊天收藏来的句子 → 绑定在那条收藏上。
@@ -463,7 +470,7 @@ function saveMessageDraft(){
   if(!key||!chat)return;
   const isSaved=typeof key==='string'&&key.startsWith('saved:');
   // 已经切到别的聊天时，旧聊天不能再从这里保存。
-  if(!isSaved&&chat!==ctx().chat)return;
+  if(!isSaved&&chat!==currentChatKey())return;
   const p=store().cur,draft={};
   for(const key of MESSAGE_TEXT_FIELDS){
     const value=typeof p[key]==='string'?p[key]:'';
@@ -541,6 +548,8 @@ function resetHistory() {
   updateHistoryButtons();
 }
 function historyTravel(delta) {
+  // 正在编辑时先把这次编辑存下来，撤销 / 重做才会作用在它上面。
+  if (st.inlineEditing && typeof finishInlineEdit === 'function') finishInlineEdit(true);
   const i = st.historyIndex + delta;
   if (i < 0 || i >= st.history.length) return;
   const item = shareClone(st.history[i]);
@@ -2417,6 +2426,8 @@ function cssMountSheet(){
   if(!shadow) shadow=holder.attachShadow({mode:'open'});
   const signature=cur().pageSkin+'|'+spec.css+'|'+spec.html;
   // The overlay can be recreated while the CSS signature is unchanged.
+  // 模板要整页换掉时，若还在编辑，先保存编辑（否则编辑的是已经消失的旧页面）。
+  if(st.inlineEditing&&st.cssSignature!==signature)finishInlineEdit(true);
   if(st.cssSignature!==signature || !shadow.querySelector('.pk-css-page')){
     shadow.innerHTML='';
     const sheetStyle=document.createElement('style');sheetStyle.textContent=`:host{display:block}*{box-sizing:border-box} .pk-css-page{width:${spec.width}px;min-height:0;background:#fff;color:#171717;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-size:16px;line-height:1.7} [hidden]{display:none!important} .pk-css-page img{max-width:100%}\n`+spec.css;
@@ -2606,9 +2617,9 @@ async function cssTemplateExport(){
     try{await Promise.race([document.fonts.ready,new Promise(done=>setTimeout(done,1200))]);}catch(_){ }
   }
   ensureCurrent();
-  const exportFontCss=await cssExportFontFaces(page,cur());
   const h=cssContentHeight(page);
   if(h>7000)throw new Error('内容超过单张图片支持的高度，请减少段落后分批导出');
+  const exportFontCss=await cssExportFontFaces(page,cur());
   const pageBox=page.getBoundingClientRect();
   // Use rendered geometry so relative positions are identical in preview/export,
   // even when the preview is scaled to fit a phone screen.
@@ -3524,14 +3535,20 @@ function inlineEditedRendered(R,D,E){
   const Rc=Array.from(R),Dc=Array.from(D),Ec=Array.from(E);
   const edit=repsCharDiff(Dc,Ec),align=repsCharDiff(Rc,Dc);
   if(!edit||!align)return E;
-  let out='',d=0;
-  const take=ch=>{out+=edit.ins[d]+(edit.kept[d]?ch:'');d++;};
+  // 只在原排版里有的字（段首缩进等）先攒着，跟着后面那个显示出来的字走：
+  // 那个字还在（或在它前面打了字）就保留，被删掉就一起删，免得删段后留下孤零零的空格。
+  let out='',d=0,pending='',lastKept=true;
+  const take=ch=>{
+    const keep=edit.kept[d]||!!edit.ins[d];
+    out+=(keep?pending:'')+edit.ins[d]+(edit.kept[d]?ch:'');
+    pending='';lastKept=edit.kept[d];d++;
+  };
   for(let i=0;i<=Rc.length;i++){
     for(const ch of Array.from(align.ins[i]))take(ch);
     if(i===Rc.length)break;
-    if(align.kept[i])take(Rc[i]);else out+=Rc[i];
+    if(align.kept[i])take(Rc[i]);else pending+=Rc[i];
   }
-  return out+edit.ins[Dc.length];
+  return out+(lastKept||edit.ins[Dc.length]?pending:'')+edit.ins[Dc.length];
 }
 function bubbleMessageNodes(body){
   return Array.from(body?.querySelectorAll(':scope > p.pk-css-paragraph:not(.pk-css-blank)')||[]);
@@ -3568,7 +3585,7 @@ function beginInlineEdit(){
   st.zoom=1;ov.classList.add('pk-inline-editing');
   if(cssActive()){
     const body=inlineCssBody();
-    if(!body){st.inlineEditing=false;st.editing=false;ov.classList.remove('pk-inline-editing');return;}
+    if(!body){st.inlineEditing=false;st.editing=false;ov.classList.remove('pk-inline-editing');toast('warning','这个模板没有可编辑的正文');return;}
     const templateId=String(cur().pageSkin||'').slice(4);
     st.inlineBody=body;
     st.inlineKind=templateId;
@@ -3580,6 +3597,10 @@ function beginInlineEdit(){
       // Bubble 的正文容器本身不占位置（display:contents），没法直接编辑；改成每个气泡单独编辑。
       // 双语气泡先换回「原文（译文）」的写法，改完再按原样拆开显示。
       const parts=sourceParagraphParts(st.paraText).filter(part=>!part.blank);
+      // 一条消息都没有时补一个空气泡，才有地方打字。
+      if(!bubbleMessageNodes(body).length){
+        const empty=document.createElement('p');empty.className='pk-css-paragraph';body.appendChild(empty);
+      }
       bubbleMessageNodes(body).forEach((node,i)=>{
         if(parts[i])node.textContent=parts[i].text;
         node.style.setProperty('white-space','pre-wrap','important');
@@ -4419,6 +4440,8 @@ ${ui.sl('上下', 'commentCropY', 0, 100, 1)}
       // Commit pending IME/settings input before exporting the artwork.
       flushField();
       if(st.inlineEditing) finishInlineEdit(true);
+      // 导出时也顺手把文字记到聊天上。
+      saveMessageDraft();
       // One-tap export. Do not enter the old '图片已生成' result screen: keep the
       // editable preview visible even after saving, including on iPhone.
       if(st.exportBusy) return;
@@ -4493,6 +4516,8 @@ function queueFitSettingsView() {
 }
 
 function panel(tab) {
+  // 正在编辑时打开设置（换模板、改样式等），先保存编辑，免得编辑状态卡住。
+  if (tab && st.inlineEditing) finishInlineEdit(true);
   // Commit any iOS textarea input before leaving or switching settings tabs.
   flushField();
   const ov = st.ov;
@@ -6658,16 +6683,22 @@ function init() {
 
   const dispose = init();
   const onPageHide = event => {
+    // 切到后台 / 关页面前把当前文字记到聊天上，App 被系统杀掉也不丢。
+    try{ if(st.inlineEditing)finishInlineEdit(true); saveMessageDraft(); }catch(_){}
     // A bfcache navigation freezes the page; disposing would break Back/Forward.
     if(!event.persisted && typeof window.__pkDispose === 'function')window.__pkDispose();
   };
+  // iPhone 切到别的 App 时不一定触发 pagehide，切走时也记一次文字。
+  const onVisibility = () => { if (document.visibilityState === 'hidden') { try { saveMessageDraft(); } catch (_) {} } };
   window.__pkDispose = () => {
     globalThis.removeEventListener('pagehide', onPageHide);
+    document.removeEventListener('visibilitychange', onVisibility);
     if (rafId) { window.cancelAnimationFrame(rafId); rafId = 0; }
     dispose();
     pkRemoveHost();
     window.__pkDispose = null;
   };
   globalThis.addEventListener('pagehide', onPageHide);
+  document.addEventListener('visibilitychange', onVisibility);
 })();
 
