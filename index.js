@@ -2386,29 +2386,102 @@ function cssTemplateRecord() {
   const spec=cssEntries()[id] || (!store().cssHidden?.[id] ? BUILTIN_CSS[id] : null) || null;
   return spec && typeof spec.html==='string' && typeof spec.css==='string' && spec.html.includes('data-pk="body"') ? spec : null;
 }
+// ── 模板列表：搜索、收藏、最近用过、分类、管理 ──
+// 内置模板的分类；自己导入的模板归到「导入」。
+const TEMPLATE_CATS=[
+  ['社交',['xhs_note','instagram_post','twitter_day','threads_day','threads_profile','social_post_compose','hupu_rating','bubble_chat','imessage_dark','app_postype']],
+  ['阅读',['ao3_work','jinjiang_detail','ridi_book','comic_detail','book_excerpt_doubleframe','book_excerpt_cover','plain_text','paper_literary','paper_prose_left','page_margin_note','journal_article_first_page','dictionary_entry']],
+  ['界面',['mp3_player','bluetooth_audio_panel','windows_notepad','ios_translate_sheet','ios_quote_menu','retro_game_window','today_photo_note']],
+  ['卡片',['punch','student_id_card','receipt_printer','music_core_fancam','showcase_photo','transparent_film']],
+];
+// 搜索时额外能匹配的叫法（模板名本身也能搜）
+const TEMPLATE_ALIASES={
+  xhs_note:'xhs 小红书 redbook 笔记',instagram_post:'ins ig instagram 照片',twitter_day:'twitter x 推特',
+  threads_day:'threads 脆',threads_profile:'threads 脆 主页',social_post_compose:'朋友圈 微信 wechat',
+  hupu_rating:'虎扑 评分',bubble_chat:'bubble 泡泡 kpop',imessage_dark:'imessage 短信 信息',app_postype:'postype 韩国',
+  ao3_work:'ao3 同人',jinjiang_detail:'晋江 jjwxc',ridi_book:'ridi 韩国 小说',comic_detail:'webtoon 漫画 条漫',
+  book_excerpt_doubleframe:'书摘 摘抄',book_excerpt_cover:'书摘 封面',plain_text:'文摘 纯文字',paper_literary:'纸页 文学',
+  paper_prose_left:'纸页 随笔',page_margin_note:'批注 便签',journal_article_first_page:'期刊 论文 学术',dictionary_entry:'字典 词典',
+  mp3_player:'mp3 播放器 音乐',bluetooth_audio_panel:'蓝牙 耳机 音频',windows_notepad:'windows 记事本 notepad',
+  ios_translate_sheet:'ios 翻译',ios_quote_menu:'ios 文字卡片 引用',retro_game_window:'游戏 像素 对话框',today_photo_note:'today 图文',
+  student_id_card:'学生证 学生卡',receipt_printer:'小票 收据',music_core_fancam:'直拍 kpop 打歌',showcase_photo:'相册 照片',
+  transparent_film:'胶片 透明',punch:'打孔 海报 碎片',
+};
+const TEMPLATE_RECENT_MAX=5; // 「最近用过」记几个
+function templateKey(id){return id==='punch'?'punch':'css:'+id;}
+function templateCategory(rec){
+  if(!rec.builtIn)return '导入';
+  return TEMPLATE_CATS.find(([,ids])=>ids.includes(rec.id))?.[0]||'导入';
+}
+function rememberRecentTemplate(key){
+  const s=store();
+  s.tplRecent=[key,...(Array.isArray(s.tplRecent)?s.tplRecent:[]).filter(k=>k!==key)].slice(0,TEMPLATE_RECENT_MAX);
+  fillCssList();
+}
 function fillCssList(){
   if(!st.ov)return;
   const dest=st.ov.querySelector('.pk-css-list');if(!dest)return;
   dest.textContent='';
-  const hidden=store().cssHidden || {};
+  const s=store(),hidden=s.cssHidden || {};
+  const favs=Array.isArray(s.tplFavs)?s.tplFavs:[];
+  const recent=Array.isArray(s.tplRecent)?s.tplRecent:[];
+  const manage=!!st.tplManage;
   const entries=[{id:'punch',name:'打孔海报',builtIn:true},...Object.values(BUILTIN_CSS).map(r=>({...r,builtIn:true})),...Object.values(cssEntries()).filter(r=>r && typeof r==='object' && typeof r.id==='string' && typeof r.html==='string' && !BUILTIN_CSS[r.id]).map(r=>({...r,builtIn:false}))];
-  entries.forEach(rec=>{
-    if(rec.id!=='punch' && hidden[rec.id] && !cssEntries()[rec.id])return;
-    const line=document.createElement('div');line.className='pk-css-item';
-    const item=document.createElement('button');item.type='button';item.dataset.skin=rec.id==='punch'?'punch':'css:'+rec.id;
-    item.innerHTML='<span class="pk-skin-name"></span><i class="fa-solid fa-check"></i>';
-    // 自己导入的模板与内置模板同 ID 时，导入的那份会覆盖内置版：标出来，删除按钮改为恢复内置。
+  const all=entries.map(rec=>{
     const overriding=!!(cssEntries()[rec.id]&&BUILTIN_CSS[rec.id]);
-    item.querySelector('.pk-skin-name').textContent=cssTemplateName(rec.id, cssEntries()[rec.id]?.name||rec.name)+(overriding?'（导入版）':'');
-    line.append(item);
-    if(rec.id!=='punch'){
-      const remove=document.createElement('button');remove.type='button';remove.dataset.cssdel=rec.id;
-      remove.textContent=overriding?'恢复内置':'删除';
-      remove.title=overriding?'删除你导入的这份，改用插件内置的版本':'从模板列表隐藏或删除';
-      line.append(remove);
-    }
-    dest.appendChild(line);
+    const name=rec.id==='punch'?'打孔海报':cssTemplateName(rec.id, cssEntries()[rec.id]?.name||rec.name);
+    return {...rec,key:templateKey(rec.id),name,overriding,cat:templateCategory(rec),
+      isHidden:rec.id!=='punch'&&!!hidden[rec.id]&&!cssEntries()[rec.id]};
   });
+  // 分类标签：只列出有模板的分类
+  const cats=['全部',...TEMPLATE_CATS.map(([c])=>c),'导入'].filter(c=>c==='全部'||all.some(r=>r.cat===c&&!r.isHidden));
+  if(!cats.includes(st.tplCat))st.tplCat='全部';
+  const catBar=st.ov.querySelector('.pk-tpl-cats');
+  if(catBar)catBar.innerHTML=cats.map(c=>'<b data-tplcat="'+esc(c)+'"'+(c===st.tplCat?' class="on"':'')+'>'+esc(c)+'</b>').join('')
+    +'<b data-tplmanage="1" class="pk-tpl-manage'+(manage?' on':'')+'">'+(manage?'完成':'管理')+'</b>';
+  const query=String(st.tplQuery||'').trim().toLowerCase();
+  const match=rec=>!query||(rec.name+' '+rec.id+' '+(TEMPLATE_ALIASES[rec.id]||'')).toLowerCase().includes(query);
+  const visible=rec=>manage||!rec.isHidden;
+  const line=rec=>{
+    const row=document.createElement('div');row.className='pk-css-item'+(rec.isHidden?' pk-tpl-hidden':'');
+    const item=document.createElement('button');item.type='button';item.dataset.skin=rec.key;
+    item.innerHTML='<span class="pk-skin-name"></span><i class="fa-solid fa-check"></i>';
+    // 自己导入的模板与内置模板同 ID 时，导入的那份会覆盖内置版，标出来。
+    item.querySelector('.pk-skin-name').textContent=rec.name+(rec.overriding?'（导入版）':'')+(rec.isHidden?'（已隐藏）':'');
+    if(rec.isHidden)item.disabled=true;
+    const star=document.createElement('button');star.type='button';star.dataset.tplstar=rec.key;
+    star.className='pk-tpl-star'+(favs.includes(rec.key)?' on':'');star.textContent=favs.includes(rec.key)?'★':'☆';
+    star.title=favs.includes(rec.key)?'取消收藏':'收藏到最上面';
+    row.append(item,star);
+    // 管理模式下才显示删除 / 恢复按钮
+    if(manage&&rec.id!=='punch'){
+      const remove=document.createElement('button');remove.type='button';
+      if(rec.isHidden){remove.dataset.tplunhide=rec.id;remove.textContent='恢复显示';}
+      else{remove.dataset.cssdel=rec.id;remove.textContent=rec.overriding?'恢复内置':'删除';
+        remove.title=rec.overriding?'删除你导入的这份，改用插件内置的版本':'从模板列表隐藏或删除';}
+      row.append(remove);
+    }
+    return row;
+  };
+  const section=(title,list)=>{
+    if(!list.length)return;
+    if(title){const h=document.createElement('div');h.className='pk-tpl-section';h.textContent=title;dest.appendChild(h);}
+    list.forEach(rec=>dest.appendChild(line(rec)));
+  };
+  const byKey=new Map(all.map(r=>[r.key,r]));
+  if(query){
+    // 搜索时不分组，直接列出所有匹配
+    const found=all.filter(r=>visible(r)&&match(r));
+    section('',found);
+    if(!found.length){const empty=document.createElement('div');empty.className='pk-note';empty.textContent='没有找到「'+st.tplQuery+'」相关的模板';dest.appendChild(empty);}
+  }else{
+    const inCat=r=>st.tplCat==='全部'||r.cat===st.tplCat;
+    if(st.tplCat==='全部'&&!manage){
+      section('收藏',favs.map(k=>byKey.get(k)).filter(r=>r&&!r.isHidden));
+      section('最近用过',recent.map(k=>byKey.get(k)).filter(r=>r&&!r.isHidden&&!favs.includes(r.key)));
+      for(const c of cats.slice(1))section(c,all.filter(r=>r.cat===c&&visible(r)));
+    }else section('',all.filter(r=>inCat(r)&&visible(r)));
+  }
   syncSkinSelection();
 }
 // Real CSS layout width. This changes line wrapping and the exported file,
@@ -2879,7 +2952,9 @@ function activePageTemplate() {
   return p.pageSkin||'punch';
 }
 function skinTabs() {
-  return '<div class="pk-css-list pk-skin-list pk-skin-list-flat"></div>';
+  return '<div class="pk-tpl-search"><input class="pk-in" data-tpl-search type="search" placeholder="搜索模板，如 小红书、ins、蓝牙" autocomplete="off"></div>'
+    +'<div class="pk-tpl-cats"></div>'
+    +'<div class="pk-css-list pk-skin-list pk-skin-list-flat"></div>';
 }
 function syncSkinSelection() {
   if (!st.ov) return;
@@ -3952,6 +4027,8 @@ ${ui.sl('上下', 'commentCropY', 0, 100, 1)}
 
   const $ = s => ov.querySelector(s);
   const cv = st.canvas, fileIn = $('.pk-file'), jsonIn = $('.pk-jsonfile');
+  // 模板搜索：边打边筛
+  $('[data-tpl-search]')?.addEventListener('input',e=>{st.tplQuery=e.target.value;fillCssList();});
   let upKey = '';
   fontCategory(ov, '常用');
   // Load only font samples actually visible in the scrollable settings pane.
@@ -4256,7 +4333,7 @@ ${ui.sl('上下', 'commentCropY', 0, 100, 1)}
 
   ov.addEventListener('click', e => {
     if (e.target === ov) { close(); return; }
-    const t = e.target.closest('[data-font],[data-act],[data-up],[data-clr],[data-imgreset],[data-fold],[data-tab],[data-tg],.pk-seg b,.pk-pick b,[data-tpl],[data-tpldel],[data-sigtpl],[data-sigtpldel],[data-repdel],[data-fontcat],[data-layout-tpl],[data-zine-tpl],[data-skin],[data-cssdel],[data-skin-group],[data-pubupload],[data-pubremove],[data-tune],[data-widthpreset],[data-color-key],[data-color-pair],[data-reptoggle]');
+    const t = e.target.closest('[data-font],[data-act],[data-up],[data-clr],[data-imgreset],[data-fold],[data-tab],[data-tg],.pk-seg b,.pk-pick b,[data-tpl],[data-tpldel],[data-sigtpl],[data-sigtpldel],[data-repdel],[data-fontcat],[data-layout-tpl],[data-zine-tpl],[data-skin],[data-cssdel],[data-tplstar],[data-tplcat],[data-tplmanage],[data-tplunhide],[data-skin-group],[data-pubupload],[data-pubremove],[data-tune],[data-widthpreset],[data-color-key],[data-color-pair],[data-reptoggle]');
     if (!t) return;
     const s = store(), p = cur();
     if(t.dataset.cropTab){st.cropTab=t.dataset.cropTab;syncCropTabs();return;}
@@ -4275,6 +4352,18 @@ ${ui.sl('上下', 'commentCropY', 0, 100, 1)}
     if(t.dataset.colorKey){setKey(t.dataset.colorKey,t.dataset.colorValue);return;}
     if(t.dataset.widthpreset) {setKey('cssPageWidth',+t.dataset.widthpreset);return;}
     if (t.dataset.tune) { startTune(t.dataset.tune); return; }
+    if(t.dataset.tplstar){
+      e.preventDefault();e.stopPropagation();
+      const favs=Array.isArray(s.tplFavs)?s.tplFavs:[];
+      s.tplFavs=favs.includes(t.dataset.tplstar)?favs.filter(k=>k!==t.dataset.tplstar):[...favs,t.dataset.tplstar];
+      persist();fillCssList();return;
+    }
+    if(t.dataset.tplcat){st.tplCat=t.dataset.tplcat;fillCssList();return;}
+    if(t.dataset.tplmanage){st.tplManage=!st.tplManage;fillCssList();return;}
+    if(t.dataset.tplunhide){
+      if(s.cssHidden)delete s.cssHidden[t.dataset.tplunhide];
+      persist();fillCssList();toast('success','已恢复显示');return;
+    }
     if(t.dataset.cssdel){
       e.preventDefault();e.stopPropagation();
       const id=t.dataset.cssdel;
@@ -4295,9 +4384,11 @@ ${ui.sl('上下', 'commentCropY', 0, 100, 1)}
       flushField();
       const key=t.dataset.skin;
       if(key.startsWith('css:')&&(cssEntries()[key.slice(4)] || (!store().cssHidden[key.slice(4)] && BUILTIN_CSS[key.slice(4)]))){
+        rememberRecentTemplate(key);
         setKey('pageSkin',key);syncSkinSelection();panel(null);return;
       }
       if (key==='singlepage' || key==='punch') {
+        if(key==='punch')rememberRecentTemplate('punch');
         // Both are direct, peer-level templates. Single page has no independent fragment zone.
         p.pageSkin='punch';
         p.layoutMode=key==='singlepage'?'single':'double';

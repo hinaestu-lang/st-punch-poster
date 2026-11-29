@@ -726,3 +726,17 @@
 #pk-overlay .pk-tpl-grid .pk-tpl-card{flex:0 0 36px!important;width:36px!important;min-width:36px!important;height:38px!important}
 #pk-overlay .pk-palette-circle{width:32px!important;height:32px!important}
 #pk-overlay .pk-tpl-card .pk-tpl-del{width:15px;height:15px;font-size:12px}
+/* ── 模板列表：搜索、分类、收藏 ── */
+#pk-overlay .pk-tpl-search{margin:2px 0 8px}
+#pk-overlay .pk-tpl-search .pk-in{width:100%;height:36px;font-size:13px}
+#pk-overlay .pk-tpl-cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 0 8px;touch-action:pan-x}
+#pk-overlay .pk-tpl-cats::-webkit-scrollbar{display:none}
+#pk-overlay .pk-tpl-cats b{flex:none;padding:5px 11px;border-radius:999px;background:var(--pk-soft);color:var(--pk-mute);font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap}
+#pk-overlay .pk-tpl-cats b.on{background:var(--pk-fg);color:var(--pk-bg)}
+#pk-overlay .pk-tpl-cats b.pk-tpl-manage{margin-left:auto;background:transparent;border:1px solid var(--pk-line)}
+#pk-overlay .pk-tpl-cats b.pk-tpl-manage.on{background:var(--pk-fg);color:var(--pk-bg);border-color:var(--pk-fg)}
+#pk-overlay .pk-tpl-section{font-size:11.5px;color:var(--pk-mute);padding:12px 6px 4px;font-weight:600}
+#pk-overlay .pk-skin-list .pk-tpl-star{flex:none;width:34px;justify-content:center;padding:0;border:0;color:var(--pk-mute);font-size:16px;background:transparent}
+#pk-overlay .pk-skin-list .pk-tpl-star.on{color:#d9a400}
+#pk-overlay .pk-tpl-hidden [data-skin]{opacity:.45}
+#pk-overlay .pk-css-list [data-tplunhide]{flex:none;padding:4px 9px;border:1px solid var(--pk-line);border-radius:8px;cursor:pointer;color:var(--pk-mute);font-size:12px;background:transparent}
