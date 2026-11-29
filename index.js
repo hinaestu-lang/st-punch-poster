@@ -5587,6 +5587,94 @@ function snippetExportData(){
   download(url,'repo美化-完整备份.json');
   window.setTimeout(()=>window.URL.revokeObjectURL(url),30000);
 }
+// ── 只导入 / 导出收藏句子 ──
+// 选中了句子就只导出选中的，否则导出全部收藏。
+// JSON：带角色、头像、标签、来源，能原样导回；TXT：方便阅读和分享，每句一段，也能导回。
+const SNIPPET_TXT_HEAD='《repo美化》收藏句子';
+function snippetExportItems(){
+  const all=snippetStore();
+  const chosen=all.filter(item=>snippetChosen.has(item.id));
+  return chosen.length?chosen:all;
+}
+function snippetDateLabel(ms){
+  const d=new Date(Number.isFinite(ms)?ms:Date.now());
+  return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate();
+}
+function snippetDownloadText(text,name,type){
+  const url=window.URL.createObjectURL(new window.Blob([text],{type:type+';charset=utf-8'}));
+  download(url,name);
+  window.setTimeout(()=>window.URL.revokeObjectURL(url),30000);
+}
+function snippetExportSentences(kind){
+  const items=snippetExportItems();
+  if(!items.length){snippetToast('还没有收藏句子');return;}
+  const day=snippetDateLabel(Date.now()).replace(/\//g,'-');
+  if(kind==='txt'){
+    const blocks=items.map(item=>{
+      // 句子里的空行合成一行换行，空行只用来分隔句子
+      const text=String(item.text||'').replace(/\n\s*\n+/g,'\n').trim();
+      const meta=[item.roleName||'未分类',snippetDateLabel(item.savedAt),...snippetTags(item.tags).map(t=>'#'+t.replace(/\s+/g,''))];
+      return text+'\n—— '+meta.join(' · ');
+    });
+    snippetDownloadText(SNIPPET_TXT_HEAD+' · 导出于 '+snippetDateLabel(Date.now())+' · 共 '+items.length+' 句\n\n'+blocks.join('\n\n')+'\n','repo美化-收藏句子-'+day+'.txt','text/plain');
+  }else{
+    const data={format:'punch-poster-sentences',version:1,exportedAt:new Date().toISOString(),count:items.length,sentences:items.map(item=>snippetSafeCopy(item))};
+    snippetDownloadText(JSON.stringify(data,null,2),'repo美化-收藏句子-'+day+'.json','application/json');
+  }
+  snippetToast('已导出 '+items.length+' 句','success');
+}
+// 读 TXT：空行分隔句子；每句最后一行「—— 角色 · 日期 · #标签」可有可无。
+function snippetParseSentenceTxt(raw){
+  const lines=String(raw||'').replace(/\r\n?/g,'\n').replace(/^\uFEFF/,'').split('\n');
+  if(lines[0]?.startsWith(SNIPPET_TXT_HEAD))lines.shift();
+  const items=[];
+  for(const block of lines.join('\n').split(/\n\s*\n/)){
+    const rows=block.split('\n');
+    let roleName='',savedAt=Date.now(),tags=[];
+    const last=rows[rows.length-1]?.trim()||'';
+    if(/^(?:——|--)\s*/.test(last)&&rows.length>1){
+      rows.pop();
+      const parts=last.replace(/^(?:——|--)\s*/,'').split(/\s*·\s*/).filter(Boolean);
+      for(const part of parts){
+        const date=/^(\d{4})[\/.-](\d{1,2})[\/.-](\d{1,2})$/.exec(part);
+        if(date)savedAt=new Date(+date[1],date[2]-1,+date[3],12).getTime();
+        else if(part.startsWith('#'))tags.push(...part.split(/\s+/).map(t=>t.replace(/^#/,'')).filter(Boolean));
+        else if(!roleName)roleName=part;
+      }
+    }
+    const text=rows.join('\n').trim();
+    if(!text)continue;
+    const named=roleName&&roleName!=='未分类';
+    items.push({text,roleKey:named?'char:'+roleName:'unclassified',roleName:named?roleName:'',avatar:'',tags,savedAt});
+  }
+  return items;
+}
+function snippetImportSentences(file){
+  if(!file)return;
+  if(file.size>50000000){snippetToast('文件超过 50 MB','error');return;}
+  snippetReadBackupText(file).then(raw=>{
+    const text=String(raw||'').replace(/^\uFEFF/,'').trim();
+    if(/\.json$/i.test(file.name)||/^[\[{]/.test(text)){
+      const data=JSON.parse(text);
+      if(data?.format==='punch-poster-full-backup')throw Error('这是完整插件数据备份，请用「导入完整插件数据」');
+      const items=Array.isArray(data)?data:(Array.isArray(data?.sentences)?data.sentences:null);
+      if(!items)throw Error('不是收藏句子文件');
+      return items;
+    }
+    // TXT 里看不出句子原来属于角色还是用户，按文字去重，免得同一句换个分类又导进来一次。
+    const have=new Set(snippetStore().map(item=>String(item?.text||'').trim()));
+    return snippetParseSentenceTxt(text).filter(item=>!have.has(item.text));
+  }).then(items=>{
+    const valid=snippetValidatedItems(items);
+    if(!valid.length)throw Error(items.length?'文件里没有可导入的句子':'这些句子都已经收藏过了');
+    const before=snippetStore().length;
+    store().pickedSentences=snippetMergeItems(snippetStore(),valid);
+    const added=snippetStore().length-before;
+    persist();syncSnippetTapHandle();snippetChosen.clear();
+    snippetToast(added?'已导入 '+added+' 句'+(valid.length>added?'（'+(valid.length-added)+' 句已存在，跳过）':''):'这些句子都已经收藏过了',added?'success':'info');
+    renderSnippetBox();
+  }).catch(error=>snippetToast(error.message||'导入失败','error'));
+}
 function snippetReadBackupText(file){
   return readLocalTextFile(file,'备份');
 }
@@ -6110,6 +6198,13 @@ function snippetRenderSettings(area){
   selectionToggle.onchange=()=>{p.selectionShortcut=selectionToggle.checked;persist();if(!selectionToggle.checked)hideRepoSelection();};
   area.appendChild(snippetField('划线后显示收藏 / repo 美化',selectionToggle));
   area.appendChild(snippetMake('p','pk-snip-help','划线或用悬浮球点句后，可以选择「收藏 / 合并 / repo 美化」；单纯选中不会收藏。再次点击悬浮球立即退出选择模式。'));
+  area.appendChild(snippetMake('h3','pk-snip-section-title','收藏句子'));
+  const sentenceActions=snippetMake('div','pk-snip-settings-actions pk-snip-sentence-actions');
+  sentenceActions.append(snippetButton('导出 TXT',()=>snippetExportSentences('txt'),'pk-snip-soft'),
+    snippetButton('导出 JSON',()=>snippetExportSentences('json'),'pk-snip-soft'),
+    snippetButton('导入句子',()=>snippetBox?.querySelector('[data-snip-file="sentences"]')?.click(),'pk-snip-soft'));
+  area.appendChild(sentenceActions);
+  area.appendChild(snippetMake('p','pk-snip-help','在收藏列表里选中句子后再导出，就只导出选中的；没选就导出全部。TXT 方便阅读和分享；JSON 保留角色头像、标签和来源。两种都能导回来，已有的句子会自动跳过。'));
   area.appendChild(snippetMake('h3','pk-snip-section-title','数据管理'));
   const actions=snippetMake('div','pk-snip-settings-actions');
   actions.append(snippetButton('导出完整插件数据',snippetExportData,'pk-snip-soft'),snippetButton('导入完整插件数据',()=>snippetBox?.querySelector('[data-snip-file="data"]')?.click(),'pk-snip-soft'));
@@ -6220,6 +6315,7 @@ function openSnippetBox(){
     <main class="pk-snip-area"></main>
     <input type="file" data-snip-file="data" accept="application/json,.json" hidden>
     <input type="file" data-snip-file="css" accept="text/css,.css" hidden>
+    <input type="file" data-snip-file="sentences" accept="application/json,.json,text/plain,.txt" hidden>
   </div>`;
   snippetBox.querySelector('[data-snip="close"]').onclick=closeSnippetBox;
   snippetBox.querySelector('[data-snip="settings"]').onclick=()=>{snippetView='settings';renderSnippetBox();};
@@ -6227,6 +6323,8 @@ function openSnippetBox(){
   backup.onchange=()=>{const f=backup.files[0];backup.value='';snippetImportData(f);};
   const css=snippetBox.querySelector('[data-snip-file="css"]');
   css.onchange=()=>{const f=css.files[0];css.value='';snippetImportCss(f);};
+  const sentences=snippetBox.querySelector('[data-snip-file="sentences"]');
+  sentences.onchange=()=>{const f=sentences.files[0];sentences.value='';snippetImportSentences(f);};
   snippetBox.addEventListener('click',e=>{if(e.target===snippetBox)closeSnippetBox();});
   pkMount(snippetBox);renderSnippetBox();
 }

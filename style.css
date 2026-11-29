@@ -697,3 +697,5 @@
 #pk-snip-overlay .pk-snip-selection-bar .pk-snip-soft{background:transparent!important;color:var(--sn-muted)!important;border-radius:0;min-height:38px;padding:6px 0;font-size:13px;font-weight:500}
 #pk-snip-overlay .pk-snip-selection-bar .pk-snip-soft+.pk-snip-soft{border-left:1px solid var(--sn-border)}
 #pk-snip-overlay .pk-snip-selection-bar .pk-snip-soft:active{background:var(--sn-soft)!important}
+/* 拾取匣设置：收藏句子的三个按钮排一行 */
+#pk-snip-overlay .pk-snip-sentence-actions{grid-template-columns:repeat(3,1fr)}

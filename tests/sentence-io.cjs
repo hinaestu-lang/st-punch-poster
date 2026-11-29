@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const s=fs.readFileSync(require('node:path').join(__dirname,'../index.js'),'utf8');
+const code=s.slice(s.indexOf("const SNIPPET_TXT_HEAD="),s.indexOf('function snippetDownloadText('))+s.slice(s.indexOf('function snippetParseSentenceTxt('),s.indexOf('function snippetImportSentences('));
+const api=vm.runInNewContext(code+';({snippetParseSentenceTxt})',{snippetStore:()=>[],snippetChosen:new Set()});
+const txt='《repo美化》收藏句子 · 导出于 2026/11/29 · 共 3 句\n\n“不要叫那个名字。”\n她咕哝了一句。\n—— 车哉煦 · 2026/11/26 · #甜 #日常\n\n没有署名的一句\n\n第三句\n—— 未分类 · 2025/1/2';
+const items=api.snippetParseSentenceTxt(txt);
+assert.equal(items.length,3);
+assert.equal(items[0].text,'“不要叫那个名字。”\n她咕哝了一句。');
+assert.equal(items[0].roleName,'车哉煦');assert.equal(items[0].roleKey,'char:车哉煦');
+assert.equal(JSON.stringify(items[0].tags),'["甜","日常"]');
+assert.equal(new Date(items[0].savedAt).getDate(),26);
+assert.equal(items[1].text,'没有署名的一句');assert.equal(items[1].roleKey,'unclassified');
+assert.equal(items[2].roleKey,'unclassified');assert.equal(new Date(items[2].savedAt).getFullYear(),2025);
+console.log('Passed sentence TXT import parsing');
