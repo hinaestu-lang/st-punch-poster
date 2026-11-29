@@ -6321,13 +6321,13 @@ function snippetRenderSettings(area){
     p.floatX=null;p.floatY=null;persist();syncSnippetTapHandle();snippetToast('位置已重置','success');
   },'pk-snip-soft'));
   area.appendChild(snippetMake('p','pk-snip-help','点悬浮图标进入或退出选择模式。点句只标记，之后再选择「收藏 / 合并 / repo 美化」，不会自动保存。拖动图标只改变位置，不会选句。'));
-  area.appendChild(snippetMake('h3','pk-snip-section-title','划线美化'));
+  area.appendChild(snippetMake('h3','pk-snip-section-title','选中文字'));
   const selectionToggle=document.createElement('input');selectionToggle.type='checkbox';
   selectionToggle.checked=p.selectionShortcut!==false;
-  selectionToggle.setAttribute('aria-label','划线显示收藏与 repo 美化选项');
+  selectionToggle.setAttribute('aria-label','选中文字后显示收藏与 repo 美化选项');
   selectionToggle.onchange=()=>{p.selectionShortcut=selectionToggle.checked;persist();if(!selectionToggle.checked)hideRepoSelection();};
-  area.appendChild(snippetField('划线后显示收藏 / repo 美化',selectionToggle));
-  area.appendChild(snippetMake('p','pk-snip-help','划线或用悬浮球点句后，可以选择「收藏 / 合并 / repo 美化」；单纯选中不会收藏。再次点击悬浮球立即退出选择模式。'));
+  area.appendChild(snippetField('选中文字后显示收藏 / repo 美化',selectionToggle));
+  area.appendChild(snippetMake('p','pk-snip-help','长按选中文字或用悬浮球点句后，可以选择「收藏 / 合并 / repo 美化」；单纯选中不会收藏。再次点击悬浮球立即退出选择模式。'));
   area.appendChild(snippetMake('h3','pk-snip-section-title','收藏句子'));
   const sentenceActions=snippetMake('div','pk-snip-settings-actions pk-snip-sentence-actions');
   sentenceActions.append(snippetButton('导出 TXT',()=>snippetExportSentences('txt'),'pk-snip-soft'),
