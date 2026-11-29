@@ -2393,10 +2393,17 @@ function fillCssList(){
     }
     return row;
   };
+  // 分组标题点一下折叠 / 展开，折叠状态会记住
+  const folded=s.tplFolded&&typeof s.tplFolded==='object'?s.tplFolded:{};
   const section=(title,list)=>{
     if(!list.length)return;
-    if(title){const h=document.createElement('div');h.className='pk-tpl-section';h.textContent=title;dest.appendChild(h);}
-    list.forEach(rec=>dest.appendChild(line(rec)));
+    const closed=!!(title&&folded[title]);
+    if(title){
+      const h=document.createElement('button');h.type='button';h.className='pk-tpl-section'+(closed?' closed':'');
+      h.dataset.tplfold=title;h.innerHTML='<span></span><em>'+list.length+'</em><i></i>';h.querySelector('span').textContent=title;
+      dest.appendChild(h);
+    }
+    if(!closed)list.forEach(rec=>dest.appendChild(line(rec)));
   };
   const byKey=new Map(all.map(r=>[r.key,r]));
   if(query){
@@ -4278,7 +4285,7 @@ ${ui.sl('上下', 'commentCropY', 0, 100, 1)}
 
   ov.addEventListener('click', e => {
     if (e.target === ov) { close(); return; }
-    const t = e.target.closest('[data-font],[data-act],[data-up],[data-clr],[data-imgreset],[data-fold],[data-tab],[data-tg],.pk-seg b,.pk-pick b,[data-tpl],[data-tpldel],[data-sigtpl],[data-sigtpldel],[data-repdel],[data-fontcat],[data-layout-tpl],[data-zine-tpl],[data-skin],[data-cssdel],[data-tplstar],[data-tplcat],[data-tplmanage],[data-tplunhide],[data-skin-group],[data-pubupload],[data-pubremove],[data-tune],[data-widthpreset],[data-color-key],[data-color-pair],[data-reptoggle]');
+    const t = e.target.closest('[data-font],[data-act],[data-up],[data-clr],[data-imgreset],[data-fold],[data-tab],[data-tg],.pk-seg b,.pk-pick b,[data-tpl],[data-tpldel],[data-sigtpl],[data-sigtpldel],[data-repdel],[data-fontcat],[data-layout-tpl],[data-zine-tpl],[data-skin],[data-cssdel],[data-tplstar],[data-tplcat],[data-tplfold],[data-tplmanage],[data-tplunhide],[data-skin-group],[data-pubupload],[data-pubremove],[data-tune],[data-widthpreset],[data-color-key],[data-color-pair],[data-reptoggle]');
     if (!t) return;
     const s = store(), p = cur();
     if(t.dataset.cropTab){st.cropTab=t.dataset.cropTab;syncCropTabs();return;}
@@ -4304,6 +4311,11 @@ ${ui.sl('上下', 'commentCropY', 0, 100, 1)}
       persist();fillCssList();return;
     }
     if(t.dataset.tplcat){st.tplCat=t.dataset.tplcat;fillCssList();return;}
+    if(t.dataset.tplfold){
+      const folded=s.tplFolded&&typeof s.tplFolded==='object'?s.tplFolded:(s.tplFolded={});
+      if(folded[t.dataset.tplfold])delete folded[t.dataset.tplfold];else folded[t.dataset.tplfold]=true;
+      persist();fillCssList();return;
+    }
     if(t.dataset.tplmanage){st.tplManage=!st.tplManage;fillCssList();return;}
     if(t.dataset.tplunhide){
       if(s.cssHidden)delete s.cssHidden[t.dataset.tplunhide];
