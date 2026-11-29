@@ -135,100 +135,29 @@ const BASE = {
 
 const SIG_KEYS = ['pubTitle', 'pubKicker', 'pubAuthor', 'pubNote', 'pubDate', 'sigAlign', 'sigPlace', 'sigSize', 'sigColor'];
 
+// 打孔配色：只管颜色，不改排版、纹样、孔形和字体。
+// 每套五个颜色：paperColor 正文纸色 / backColor 碎片区底色（孔里透出来的也是它）/ ink 字色 / sigColor 文案色 / holeColor 孔色（仅「孔内：纯色」时用）
+const PALETTE_KEYS = ['paperColor','backColor','ink','sigColor','holeColor'];
 const BUILTIN = {
-  '麻布': {},
-  '粉白散落': {
-    scrapPos: 'bottom', arrange: 'scatter', holeShape: 'rect',
-    paperColor: '#ffffff', backColor: '#e3d4d9', backTex: 'grain',
-    fontKey: 'heiti',
-    scrapScale: 1.2, scrapVar: 0.18, scrapTilt: 0.14, deco: 4,
-  },
-  '墨绿阶梯': {
-    scrapPos: 'top', arrange: 'stairs', holeShape: 'rect',
-    paperColor: '#465243', paperTex: 'canvas', ink: '#eeeee6',
-    backColor: '#e6eae7', backTex: 'crumple', scrapTilt: 0.06, textAlign: 'justify', indent: true, sigColor: '#5d6b5a',
-  },
-  '牛皮纸': {
-    paperColor: '#f4efe4', paperTex: 'fiber', backColor: '#b68f63', backTex: 'fiber',
-    holeShape: 'shred', scrapVar: 0.28, scrapTilt: 0.2, arrange: 'scatter', deco: 2,
-  },
-  '方格本': {
-    paperColor: '#fdfdfb', paperTex: 'grid', backColor: '#2f3a4a', backTex: 'grain', sigColor: '#c8ced8',
-    fontKey: 'heiti', holeShape: 'round', scrapTilt: 0.05,
-  },
-
-  '旧报纸': {
-    paperColor: '#eee0c6', paperTex: 'fiber', ink: '#382f28',
-    backColor: '#ad987e', backTex: 'grain', sigColor: '#382f28',
-    fontKey: 'notoserif', holeShape: 'torn', arrange: 'scatter', scrapTilt: 0.12,
-  },
-  '霜蓝信纸': {
-    paperColor: '#edf4f7', paperTex: 'lines', ink: '#354c5e',
-    backColor: '#9bb4c4', backTex: 'grain', sigColor: '#293e53',
-    fontKey: 'notoseriftc', holeShape: 'round', scrapVar: 0.14,
-  },
-  '暗室黑稿': {
-    layoutMode: 'single', singleScraps: false,
-    paperColor: '#252830', paperTex: 'grain', ink: '#eeede7',
-    backColor: '#0f131a', holeMode: 'color', holeColor: '#626879',
-    sigColor: '#c3c8d1', sigPlace: 'text', fontKey: 'notoseriftc', holeShape: 'rough',
-  },
-  '铅灰复写': {
-    paperColor: '#e6e9e8', paperTex: 'grid', ink: '#353a3b',
-    backColor: '#444c53', backTex: 'halftone', sigColor: '#e9e9e3',
-    fontKey: 'notosanstc', holeShape: 'shred', arrange: 'stairs', scrapTilt: 0.09,
-  },
-  '朱砂印记': {
-    paperColor: '#f4e8df', paperTex: 'fiber', ink: '#553831',
-    backColor: '#883f40', backTex: 'grain', sigColor: '#f1ddd0',
-    holeMode: 'color', holeColor: '#b44e47', fontKey: 'kaiti', holeShape: 'rough',
-  },
-  '紫雾拼贴': {
-    paperColor: '#f5f0f7', paperTex: 'none', ink: '#463b51',
-    backColor: '#a79ab6', backTex: 'canvas', sigColor: '#332d42',
-    holeShape: 'round', arrange: 'scatter', scrapScale: 1.12, scrapVar: 0.25,
-  },
-  '森林标本': {
-    paperColor: '#edf0e3', paperTex: 'fiber', ink: '#344739',
-    backColor: '#a7b4a0', backTex: 'linen', sigColor: '#354b39',
-    fontKey: 'wenkai', holeShape: 'maple', arrange: 'stairs',
-  },
-  '棕褐胶片': {
-    paperColor: '#f0e3d5', paperTex: 'grain', ink: '#4e392e',
-    backColor: '#694b42', backTex: 'halftone', sigColor: '#f5e6d7',
-    fontKey: 'notoserif', holeShape: 'rect', arrange: 'rows', scrapTilt: 0.03,
-  },
-  '深海蓝图': {
-    paperColor: '#204866', paperTex: 'grid', ink: '#eef5fc',
-    backColor: '#102d45', backTex: 'grain', sigColor: '#d4e4ee',
-    holeMode: 'color', holeColor: '#85b4d1', holeShape: 'shred',
-    fontKey: 'notosanstc', arrange: 'scatter', scrapVar: 0.2,
-  },
-  '粉色便笺': {
-    layoutMode: 'single', singleScraps: false,
-    paperColor: '#fae8ea', paperTex: 'grid', ink: '#624850',
-    backColor: '#bc7e8e', holeMode: 'color', holeColor: '#d2a1ad',
-    sigColor: '#734a59', sigPlace: 'text', fontKey: 'xiaowei', holeShape: 'round',
-  },
-  '荧光剪贴': {
-    paperColor: '#fffdf3', paperTex: 'none', ink: '#242523',
-    backColor: '#d7d9ce', backTex: 'halftone', sigColor: '#41433d',
-    holeMode: 'color', holeColor: '#cbe64c', fontKey: 'notosans',
-    holeShape: 'rect', arrange: 'scatter', scrapVar: 0.18,
-  },
-  '雾银单页': {
-    layoutMode: 'single', singleScraps: false,
-    paperColor: '#ebeeec', paperTex: 'linen', ink: '#374040',
-    backColor: '#8d9a97', holeMode: 'color', holeColor: '#7c9998',
-    sigPlace: 'text', sigColor: '#475655', fontKey: 'notoserif', holeShape: 'torn',
-  },
+  '米白暖灰': { paperColor:'#fbfaf6', backColor:'#bdb9b1', ink:'#2b2b2b', sigColor:'#555555', holeColor:'#3b3833' },
+  '纯白雾粉': { paperColor:'#ffffff', backColor:'#e3d0d6', ink:'#2f2a2c', sigColor:'#6d5560', holeColor:'#c9a9b3' },
+  '奶油焦糖': { paperColor:'#f6efe2', backColor:'#b68f63', ink:'#3a2f25', sigColor:'#f8efe2', holeColor:'#8c6a45' },
+  '雾白墨绿': { paperColor:'#eef1ea', backColor:'#465243', ink:'#2e3a2f', sigColor:'#e6ebe2', holeColor:'#5d6b5a' },
+  '霜白深蓝': { paperColor:'#edf3f7', backColor:'#2f4a66', ink:'#24384c', sigColor:'#e3ecf4', holeColor:'#4d6a88' },
+  '旧报纸':   { paperColor:'#eee0c6', backColor:'#ad987e', ink:'#382f28', sigColor:'#382f28', holeColor:'#7d6a54' },
+  '朱砂印记': { paperColor:'#f4e8df', backColor:'#8a3f40', ink:'#4a302b', sigColor:'#f3e2d6', holeColor:'#b44e47' },
+  '紫雾':     { paperColor:'#f4f0f7', backColor:'#a79ab6', ink:'#3f3550', sigColor:'#2f2840', holeColor:'#7f6f93' },
+  '森林':     { paperColor:'#edf0e3', backColor:'#a7b4a0', ink:'#344739', sigColor:'#2f4434', holeColor:'#6f8268' },
+  '胶片棕':   { paperColor:'#f0e3d5', backColor:'#694b42', ink:'#4e392e', sigColor:'#f5e6d7', holeColor:'#8e6a5c' },
+  '铅灰':     { paperColor:'#e6e9e8', backColor:'#444c53', ink:'#353a3b', sigColor:'#e9e9e3', holeColor:'#646d75' },
+  '黑白':     { paperColor:'#ffffff', backColor:'#1f1f1f', ink:'#1a1a1a', sigColor:'#f2f2f2', holeColor:'#1f1f1f' },
+  '深夜':     { paperColor:'#252830', backColor:'#10141b', ink:'#eeede7', sigColor:'#c3c8d1', holeColor:'#626879' },
+  '深海':     { paperColor:'#204866', backColor:'#102d45', ink:'#eef5fc', sigColor:'#d4e4ee', holeColor:'#85b4d1' },
 };
-
 const COLOR_RAIL = ['#25262a','#555b67','#2b4b70','#7dabc5','#3e6259','#95b29b','#735c8d','#b9a7cc','#9e3d46','#df7f73','#ad7754','#e1bf9e','#8f9594','#d6d2c9','#d6e450','#f8f5eb','#ffffff','#000000'];
 function colorRail(key){
   return `<div class="pk-color-rail" aria-label="左右滑动选择颜色">${COLOR_RAIL.map(c=>`<button type="button" data-color-key="${key}" data-color-value="${c}" title="${c}" aria-label="选择颜色 ${c}" style="--pk-rail-color:${c}"></button>`).join('')}</div>`;
 }
-
 
 const COLOR_PAIRS = [
   {name:'素白',paper:'#ffffff',ink:'#25262a'},
@@ -3969,7 +3898,7 @@ ${ui.sl('上下', 'commentCropY', 0, 100, 1)}
           <div class="pk-cols pk-pair-custom">${ui.col('字色', 'ink')}${ui.col('纸色', 'paperColor')}</div>
           <div data-punch-only><details class="pk-more"><summary>管理配色</summary>
             <div class="pk-row"><input class="pk-in pk-tplname" placeholder="配色名" autocomplete="off"><div class="pk-btn" data-act="tpl-save">保存当前</div></div>
-            <div class="pk-row pk-btns"><div class="pk-btn" data-act="tpl-export">导出</div><div class="pk-btn" data-act="tpl-import">导入</div><div class="pk-btn pk-ghost" data-act="reset">恢复默认</div></div>
+            <div class="pk-row pk-btns"><div class="pk-btn" data-act="tpl-export">导出</div><div class="pk-btn" data-act="tpl-import">导入</div><div class="pk-btn pk-ghost" data-act="palette-reset">恢复默认颜色</div></div>
           </details></div>`, true)}
         ${ui.grp('文字排版', `
           <div class="pk-sub">字体</div>
@@ -4461,10 +4390,10 @@ ${ui.sl('上下', 'commentCropY', 0, 100, 1)}
     if (t.dataset.tpl) {
       const n = t.dataset.tpl, src = s.tpl[n] || BUILTIN[n];
       if (!src) return;
-      const shared=Object.fromEntries(['pubTitle','pubKicker','pubAuthor','pubNote','pubDate'].map(k=>[k,p[k]]));
-      s.cur = Object.assign(clone(BASE), clone(src), shared);
-      persist(); syncAll(); buildText(); schedule(); historyPush('template');
-      toast('success', '已套用：' + n); panel(null); return;
+      // 只换颜色，排版、纹样、孔形、字体都不动（以前保存的整套样式也只取颜色）
+      for (const key of PALETTE_KEYS) if (typeof src[key] === 'string') p[key] = src[key];
+      persist(); syncAll(); schedule(); historyPush('palette');
+      return;
     }
     if (t.dataset.sigtpldel) { e.stopPropagation(); delete s.sigTpl[t.dataset.sigtpldel]; persist(); fillSigTpl(); return; }
     if (t.dataset.sigtpl) {
@@ -4541,16 +4470,17 @@ ${ui.sl('上下', 'commentCropY', 0, 100, 1)}
     if (act === 'tpl-save') {
       const n = $('.pk-tplname').value.trim();
       if (!n || ['__proto__','constructor','prototype'].includes(n)) { toast('info', '请输入有效的模板名'); return; }
-      s.tpl[n] = clone(p); persist(); fillTpl(); toast('success', '已保存：' + n);
+      s.tpl[n] = Object.fromEntries(PALETTE_KEYS.map(k => [k, p[k]])); persist(); fillTpl(); toast('success', '已保存配色：' + n);
     }
     if (act === 'tpl-export') {
-      const n = $('.pk-tplname').value.trim() || '打孔海报模板';
-      download('data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify({ name: n, preset: p }, null, 2)), n + '.json');
+      const n = $('.pk-tplname').value.trim() || '打孔配色';
+      download('data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify({ name: n, preset: Object.fromEntries(PALETTE_KEYS.map(k => [k, p[k]])) }, null, 2)), n + '.json');
     }
     if (act === 'tpl-import') jsonIn.click();
     if (act === 'css-import') cssIn.click();
     if (act === 'css-example') download('data:text/css;charset=utf-8,'+encodeURIComponent(CSS_STARTER),'CSS模板.css');
-    if (act === 'reset') { s.cur = clone(BASE); persist(); syncAll(); buildText(); schedule(); historyPush('reset'); }
+    // 只把颜色恢复成默认，其他设置不动
+    if (act === 'palette-reset') { for (const key of PALETTE_KEYS) p[key] = BASE[key]; persist(); syncAll(); schedule(); historyPush('palette-reset'); }
     if (act === 'save') {
       // Commit pending IME/settings input before exporting the artwork.
       flushField();
@@ -4871,8 +4801,8 @@ function fillTpl() {
   const card=(name,user)=>{
     const spec=(user?saved.tpl[name]:BUILTIN[name])||{};
     const p=Object.assign({},BASE,spec);
-    const paper=esc(p.paperColor||'#fbfaf6'), back=esc(p.backColor||'#bdb9b1');
-    return `<div class="pk-chip pk-tpl-card" data-tpl="${esc(name)}" role="button" tabindex="0" title="${esc(name)}" aria-label="套用配色：${esc(name)}"><span class="pk-palette-circle" style="--pk-half-one:${paper};--pk-half-two:${back}"></span>${user?`<span class="pk-tpl-del" data-tpldel="${esc(name)}" title="删除：${esc(name)}" aria-label="删除：${esc(name)}">×</span>`:''}</div>`;
+    const paper=esc(p.paperColor||'#fbfaf6'), back=esc(p.backColor||'#bdb9b1'), ink=esc(p.ink||'#2b2b2b');
+    return `<div class="pk-chip pk-tpl-card" data-tpl="${esc(name)}" role="button" tabindex="0" title="${esc(name)}" aria-label="套用配色：${esc(name)}"><span class="pk-palette-circle" style="--pk-half-one:${paper};--pk-half-two:${back};--pk-dot:${ink}"></span>${user?`<span class="pk-tpl-del" data-tpldel="${esc(name)}" title="删除：${esc(name)}" aria-label="删除：${esc(name)}">×</span>`:''}</div>`;
   };
   st.ov.querySelector('.pk-tpl-grid').innerHTML=Object.keys(BUILTIN).map(n=>card(n,false)).join('')+Object.keys(saved.tpl).map(n=>card(n,true)).join('');
 }

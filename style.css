@@ -749,3 +749,6 @@
 /* 清空文字按钮那一行 */
 #pk-overlay .pk-clear-info{align-items:center;gap:10px}
 #pk-overlay .pk-clear-info .pk-note{margin:0;flex:1}
+/* 配色圆中间的小点＝字色 */
+#pk-overlay .pk-palette-circle{position:relative}
+#pk-overlay .pk-palette-circle::after{content:'';position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--pk-dot,transparent);box-shadow:0 0 0 1.5px rgba(255,255,255,.75)}
