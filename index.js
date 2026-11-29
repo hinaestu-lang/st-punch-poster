@@ -3831,6 +3831,7 @@ function buildOverlay() {
           ${ui.inp('作者', 'pubAuthor', '{{char}}（默认）')}
           ${ui.inp('备注', 'pubNote', '题记 / 说明，可留空')}
           ${ui.inp('日期', 'pubDate', '默认今天')}
+          <div class="pk-row pk-btns pk-clear-info"><div class="pk-btn pk-ghost" data-act="clear-info">清空文字</div><span class="pk-note">作品名、副标题等全部恢复默认，可撤销</span></div>
           <div data-template-fields hidden>
             <div data-template-field="channel">${ui.inp('频道', 'postypeChannel', '默认与作者相同')}</div>
             <div data-template-field="avatar">
@@ -4504,6 +4505,18 @@ ${ui.sl('上下', 'commentCropY', 0, 100, 1)}
     if (act === 'random') randomHoles(+p.randomCount || 1);
     if (act === 'minus' || act === 'plus') setKey('randomCount', Math.min(99, Math.max(1, (+p.randomCount || 1) + (act === 'plus' ? 1 : -1))));
     if (act === 'clear') { st.holes = []; st.free = []; st.off = {}; schedule(); historyPush('clear'); }
+    if (act === 'clear-info') {
+      // 作品名、副标题、作者、备注、日期和各模板文字栏恢复默认，并清掉这个聊天记住的文字。
+      flushField();
+      for(const key of MESSAGE_TEXT_FIELDS){const value=BASE[key];p[key]=value&&typeof value==='object'?clone(value):(value??'');}
+      const host=messageDraftHost(st.draftKey);
+      if(host&&host[MESSAGE_DRAFT_KEY]!==undefined){
+        delete host[MESSAGE_DRAFT_KEY];
+        if(st.draftKey==='chat'){const c=ctx();try{Promise.resolve((c.saveMetadataDebounced||c.saveMetadata)?.call(c)).catch(()=>{});}catch(_){}}
+      }
+      persist();syncAll();buildText();schedule(true);historyPush('clear-info');
+      toast('success','已清空文字');
+    }
     if (act === 'reseed') { st.seed++; st.off = {}; schedule(); historyPush('reseed'); }
     if (act === 'match') matchSentence($('.pk-sentence').value);
     if (act === 'sig-save') {
@@ -4941,7 +4954,12 @@ let snippetBox=null, snippetBar=null, snippetPicking=false;
 let snippetTagFilter='';
 function snippetTags(value){return [...new Set((Array.isArray(value)?value:String(value||'').split(/[,，、\n]/)).filter(x=>typeof x==='string').map(x=>x.trim().slice(0,40)).filter(Boolean))].slice(0,20);}
 // 按卡片分开的组，筛选值带 #卡片文件名；其余按角色名筛选，和以前一样。
-function snippetFilteredItems(){let files=null;const groupKey=item=>snippetFilter.includes('#')?snippetGroupOf(item,files||=snippetCardFiles()).key:snippetRoleOf(item).key;return snippetStore().filter(item=>item&&typeof item.text==='string'&&(snippetFilter==='all'||groupKey(item)===snippetFilter)&&(!snippetTagFilter||snippetTags(item.tags).includes(snippetTagFilter))&&(!snippetSearch||[item.text,snippetRoleOf(item).name,...snippetTags(item.tags)].join(' ').toLowerCase().includes(snippetSearch.toLowerCase())));}
+function snippetChatMatches(item){
+  if(!snippetChatFilter)return true;
+  const chat=snippetChatFilter==='__current'?snippetChatIdentity():snippetChatFilter;
+  return String(item?.sourceChat||'')===chat;
+}
+function snippetFilteredItems(){let files=null;const groupKey=item=>snippetFilter.includes('#')?snippetGroupOf(item,files||=snippetCardFiles()).key:snippetRoleOf(item).key;return snippetStore().filter(item=>item&&typeof item.text==='string'&&snippetChatMatches(item)&&(snippetFilter==='all'||groupKey(item)===snippetFilter)&&(!snippetTagFilter||snippetTags(item.tags).includes(snippetTagFilter))&&(!snippetSearch||[item.text,snippetRoleOf(item).name,...snippetTags(item.tags)].join(' ').toLowerCase().includes(snippetSearch.toLowerCase())));}
 let snippetTapFromFloating=false;
 let snippetActionMenu=null;
 function hideSnippetActionMenu(){
@@ -5013,6 +5031,7 @@ function showSnippetActionMenu(text,messageId,clientX,clientY){
 const snippetChatIdentity=()=>{const c=ctx();try{return String(c.getCurrentChatId?.()||c.chatId||c.chatName||'');}catch(_){return String(c.chatId??c.chatName??'');}};
 let snippetQuickTarget=null; // null = library picker, otherwise {id, chatKey, message} for one message
 let snippetView='library', snippetFilter='all', snippetSearch='', snippetDetailId=null;
+let snippetChatFilter=''; // 收藏按聊天筛选：''=全部聊天，'__current'=当前聊天，其他=某个聊天的 ID
 let snippetImportMode='merge';
 const snippetCollapsed = new Set();
 const snippetVisibleCounts = new Map();
@@ -6082,7 +6101,17 @@ function snippetRenderLibrary(area){
   if(![...tags.options].some(o=>o.value===snippetTagFilter))snippetTagFilter='';
   tags.value=snippetTagFilter;
   tags.onchange=()=>{snippetTagFilter=tags.value;snippetChosen.clear();snippetVisibleCounts.clear();snippetRenderList(area.querySelector('.pk-snip-list'));};
-  filters.append(input,choose,tags);area.appendChild(filters);
+  // 按聊天筛选：当前聊天排最前，其余按收藏里出现的聊天列出
+  const chats=document.createElement('select');chats.setAttribute('aria-label','按聊天筛选');
+  const here=snippetChatIdentity();
+  const chatIds=[...new Set(snippetStore().map(item=>String(item?.sourceChat||'')).filter(id=>id&&id!==here))];
+  for(const [id,name] of [['','全部聊天'],['__current','当前聊天'],...chatIds.map(id=>[id,snippetChatLabel(id)])]){
+    const option=document.createElement('option');option.value=id;option.textContent=name;chats.appendChild(option);
+  }
+  if(![...chats.options].some(o=>o.value===snippetChatFilter))snippetChatFilter='';
+  chats.value=snippetChatFilter;
+  chats.onchange=()=>{snippetChatFilter=chats.value;snippetChosen.clear();snippetVisibleCounts.clear();snippetRenderList(area.querySelector('.pk-snip-list'));};
+  filters.append(input,choose,tags,chats);area.appendChild(filters);
   const toolbar=snippetMake('div','pk-snip-toolbar');
   toolbar.append(snippetButton('＋ 拾取句子',startSnippetPicking,'pk-snip-primary'),
     snippetButton('手动添加',()=>{snippetView='manual';renderSnippetBox();},'pk-snip-soft'));
@@ -6180,7 +6209,9 @@ function snippetRenderDetail(area){
   const card=snippetMake('div','pk-snip-detail-card');
   const head=snippetMake('div','pk-snip-role-heading');
   head.append(snippetAvatarElement(role),snippetMake('strong','',role.name),snippetMake('span','pk-snip-muted',snippetLabelTime(item)));
-  card.append(head,snippetMake('div','pk-snip-detail-text',item.text));area.appendChild(card);
+  card.append(head,snippetMake('div','pk-snip-detail-text',item.text));
+  if(item.sourceChat)card.appendChild(snippetMake('div','pk-snip-muted pk-snip-source','来自：'+snippetChatLabel(item.sourceChat)));
+  area.appendChild(card);
   const tagInput=snippetInput('text',snippetTags(item.tags).join(', '),value=>{item.tags=snippetTags(value);persist();});
   area.appendChild(snippetField('标签／分类（逗号分隔，可清空）',tagInput));
   const actions=snippetMake('div','pk-snip-detail-actions');
@@ -6188,6 +6219,13 @@ function snippetRenderDetail(area){
     const text=normalizeParagraphs(item.text||'');
     closeSnippetBox();openById(null,text,item);
   },'pk-snip-primary'));
+  // 只在句子属于当前打开的聊天、原消息还在时才能跳回去
+  const target=snippetSourceMessage(item);
+  if(target)actions.appendChild(snippetButton('跳到原消息',()=>{
+    closeSnippetBox();
+    target.scrollIntoView({behavior:'smooth',block:'center'});
+    target.classList.add('pk-snip-flash');setTimeout(()=>target.classList.remove('pk-snip-flash'),1600);
+  },'pk-snip-soft'));
   actions.appendChild(snippetButton('复制文字',async()=>{
     try{
       if(window.navigator.clipboard?.writeText)await window.navigator.clipboard.writeText(item.text);
@@ -6207,6 +6245,16 @@ function snippetRenderDetail(area){
     snippetChosen.delete(item.id);persist();snippetView='library';renderSnippetBox();
   },'pk-snip-danger-outline'));
   area.appendChild(actions);
+}
+// 聊天 ID 一般是「角色名 - 日期@时间」，显示时去掉秒数等尾巴，便于辨认
+function snippetChatLabel(id){
+  const text=String(id||'');
+  if(text===snippetChatIdentity())return '当前聊天';
+  return text.replace(/@(\d+)h(\d+)m\d+s(\d+ms)?$/,' $1:$2').slice(0,60)||'未知聊天';
+}
+function snippetSourceMessage(item){
+  if(!item?.sourceChat||item.sourceChat!==snippetChatIdentity()||!Number.isInteger(item.messageId))return null;
+  return document.querySelector('#chat .mes[mesid="'+item.messageId+'"]');
 }
 function snippetField(title,node){
   const row=snippetMake('label','pk-snip-field');row.appendChild(snippetMake('span','',title));row.appendChild(node);return row;
