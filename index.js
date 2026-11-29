@@ -1765,12 +1765,43 @@ function bubbleRenderBilingual(paragraph,pair){
 }
 function bubbleBilingual(text){
   const value=String(text||'').trim();
-  const match=value.match(/^([\s\S]+?)\s*[（(]([^（）()]+)[）)]\s*$/);
-  if(!match)return null;
-  const original=match[1].trim(),translation=match[2].trim();
-  // Require a foreign-language original and an explicitly bracketed Chinese translation.
-  if(!/[A-Za-z\u3040-\u30ff\uac00-\ud7af]/.test(original)||/[\u3400-\u9fff]/.test(original)||!/[\u3400-\u9fff]/.test(translation))return null;
-  return {original,translation};
+  const HAN=/[\u3400-\u9fff]/,FOREIGN=/[A-Za-z\u3040-\u30ff\uac00-\ud7af]/;
+  // 整行只有「外文（中文）」：保持原来的样子，上原文、下译文。
+  const whole=value.match(/^([\s\S]+?)\s*[（(]([^（）()]+)[）)]\s*$/);
+  if(whole){
+    const original=whole[1].trim(),translation=whole[2].trim();
+    if(FOREIGN.test(original)&&!HAN.test(original)&&HAN.test(translation))return {original,translation};
+  }
+  // 混排：一行里有中文叙述，夹着好几组「“外文”（中文）」，外文要在引号里。
+  // 上半＝去掉括号译文的原句；下半＝把外文换成译文的整句中文。
+  const QUOTES={'”':'“','」':'「','』':'『','’':'‘','"':'"'};
+  const re=/[（(]([^（）()]+)[）)]/g;
+  let original='',translation='',last=0,pairs=0,m;
+  while((m=re.exec(value))){
+    const chunk=value.slice(last,m.index),tr=m[1].trim();
+    let seg=null;
+    const tail=chunk.replace(/\s+$/,''),close=tail.slice(-1);
+    if(QUOTES[close]){
+      const open=tail.lastIndexOf(QUOTES[close],tail.length-2);
+      if(open>=0){
+        const inner=tail.slice(open+1,-1);
+        if(FOREIGN.test(inner)&&!HAN.test(inner))seg={start:open,end:tail.length,quoted:[QUOTES[close],close]};
+      }
+    }
+    // 叙述里没加引号的外文单词（如人名注释）不拆，免得整段被切成两半。
+    if(!seg||!HAN.test(tr)){
+      original+=value.slice(last,re.lastIndex);translation+=value.slice(last,re.lastIndex);
+    }else{
+      pairs++;
+      original+=tail.slice(0,seg.end)+chunk.slice(tail.length);
+      const said=seg.quoted&&!/^[“「『‘"]/.test(tr)?seg.quoted[0]+tr+seg.quoted[1]:tr;
+      translation+=tail.slice(0,seg.start)+said;
+    }
+    last=re.lastIndex;
+  }
+  if(!pairs)return null;
+  original+=value.slice(last);translation+=value.slice(last);
+  return {original:original.trim(),translation:translation.trim()};
 }
 
 function cssStabilizeCardEdges(root,templateId){
