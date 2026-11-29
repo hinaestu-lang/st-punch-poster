@@ -77,3 +77,94 @@
 .pk-css-page .xhs-cover{position:relative;isolation:isolate;z-index:0;overflow:hidden!important}
 .pk-css-page .xhs-cover .pk-slot-photo{object-fit:contain!important;max-width:none!important}
 .pk-css-page .xhs-media>.xhs-pagecount{position:absolute!important;right:10px!important;top:10px!important;z-index:100!important;pointer-events:none!important}
+
+/* @pk-theme-start */
+/* 「样式 → 日夜间」切到夜间时的配色（自动生成后手调；数值可改） */
+.pk-css-page[data-pk-theme="dark"] {
+  background: #121212!important;
+  color: #e0e0e0;
+}
+.pk-css-page[data-pk-theme="dark"] .xhs-app {
+  background: #121212;
+}
+.pk-css-page[data-pk-theme="dark"] .xhs-nav {
+  border-bottom: 1px solid #1f1f20;
+  background: #121212;
+}
+.pk-css-page[data-pk-theme="dark"] .xhs-author {
+  color: #dfdfdf;
+}
+.pk-css-page[data-pk-theme="dark"] .xhs-avatar,
+.pk-css-page[data-pk-theme="dark"] .xhs-sm-avatar,
+.pk-css-page[data-pk-theme="dark"] .xhs-comment-avatar,
+.pk-css-page[data-pk-theme="dark"] .xhs-nested-avatar {
+  background: #1f1f21;
+  color: #8b8b8b;
+}
+.pk-css-page[data-pk-theme="dark"] .xhs-follow {
+  background: #121212;
+}
+.pk-css-page[data-pk-theme="dark"] .xhs-footer {
+  border-top: 1px solid #212122;
+  background: #121212;
+}
+.pk-css-page[data-pk-theme="dark"] .xhs-composer {
+  background: #1a1a1d;
+  color: #7a7a7e;
+}
+.pk-css-page[data-pk-theme="dark"] .pk-hole {
+  background: var(--pk-hole-bg,#232323);
+}
+.pk-css-page[data-pk-theme="dark"] .xhs-media {
+  background: #181f32;
+}
+.pk-css-page[data-pk-theme="dark"] .xhs-cover {
+  background-color: #192034;
+}
+.pk-css-page[data-pk-theme="dark"] .xhs-cover-fallback {
+  background: linear-gradient(130deg,#211a30 0%,#192334 50%,#311b25 100%);
+}
+.pk-css-page[data-pk-theme="dark"] .xhs-placeholder-txt {
+  color: #7d7f87;
+}
+.pk-css-page[data-pk-theme="dark"] .xhs-fallback-abstract>span {
+  background: rgba(18,18,18,0.64);
+  border: 1px solid rgba(172,184,210,0.4);
+  box-shadow: 0 7px 16px rgba(139,142,154,0.06);
+}
+.pk-css-page[data-pk-theme="dark"] .xhs-pagecount {
+  color: #121212;
+  background: rgba(220,220,222,0.43);
+}
+.pk-css-page[data-pk-theme="dark"] .xhs-title {
+  color: #e0e0e0;
+}
+.pk-css-page[data-pk-theme="dark"] .xhs-maintext {
+  color: #dcdcdd;
+}
+.pk-css-page[data-pk-theme="dark"] .xhs-subtitle {
+  color: #4392bc;
+}
+.pk-css-page[data-pk-theme="dark"] .xhs-postmeta {
+  color: #626266;
+}
+.pk-css-page[data-pk-theme="dark"] .xhs-discuss {
+  border-top: 1px solid #202021;
+}
+.pk-css-page[data-pk-theme="dark"] .xhs-discuss-head {
+  color: #d9d9d9;
+}
+.pk-css-page[data-pk-theme="dark"] .xhs-discuss-teaser {
+  color: #4b4b4d;
+}
+.pk-css-page[data-pk-theme="dark"] .xhs-subtitle {
+  color: #3c82c3!important;
+}
+.pk-css-page[data-pk-theme="dark"] .xhs-subtitle .pk-xhs-tag {
+  color: #3c82c3!important;
+}
+.pk-css-page[data-pk-theme="dark"] .xhs-subtitle .pk-xhs-tag {
+  color: #3c82c3!important;
+}
+.pk-css-page[data-pk-theme="dark"] .xhs-back, .pk-css-page[data-pk-theme="dark"] .xhs-share, .pk-css-page[data-pk-theme="dark"] .xhs-heart, .pk-css-page[data-pk-theme="dark"] .xhs-star, .pk-css-page[data-pk-theme="dark"] .xhs-comment, .pk-css-page[data-pk-theme="dark"] .xhs-write, .pk-css-page[data-pk-theme="dark"] .xhs-sort, .pk-css-page[data-pk-theme="dark"] .xhs-mic, .pk-css-page[data-pk-theme="dark"] .xhs-photo, .pk-css-page[data-pk-theme="dark"] .xhs-face { filter:invert(1) brightness(.85); }  /* 夜间图标反色 */
+/* @pk-theme-end */

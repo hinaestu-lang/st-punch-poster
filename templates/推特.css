@@ -39,3 +39,42 @@
 .pk-css-page .tw-handle:not([hidden]):not(:empty)::before{content:"@"}
 .pk-css-page .tw-handle:empty{display:none!important}
 
+/* @pk-theme-start */
+/* 「样式 → 日夜间」切到夜间时的配色（自动生成后手调；数值可改） */
+.pk-css-page[data-pk-theme="dark"] {
+  background: #121212!important;
+  color: #d2dbe4!important;
+}
+.pk-css-page[data-pk-theme="dark"] .tw-screen {
+  background: #121212;
+  color: #d2dbe4;
+}
+.pk-css-page[data-pk-theme="dark"] .tw-avatar {
+  background: #212b32;
+  color: #a9b0b6;
+}
+.pk-css-page[data-pk-theme="dark"] .tw-name {
+  color: #d2dbe4!important;
+}
+.pk-css-page[data-pk-theme="dark"] .tw-handle {
+  color: #a9b0b6;
+}
+.pk-css-page[data-pk-theme="dark"] .tw-body {
+  color: #d2dbe4;
+}
+.pk-css-page[data-pk-theme="dark"] .tw-g-green {
+  color: #3cc360;
+}
+.pk-css-page[data-pk-theme="dark"] .tw-translated {
+  color: #d2dbe4;
+}
+.pk-css-page[data-pk-theme="dark"] .tw-footer {
+  color: #a9b0b6;
+}
+.pk-css-page[data-pk-theme="dark"] .tw-footer strong {
+  color: #d2dbe4;
+}
+.pk-css-page[data-pk-theme="dark"] .tw-dot {
+  color: #a9b0b6;
+}
+/* @pk-theme-end */
