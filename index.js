@@ -3963,12 +3963,19 @@ ${ui.sl('左右', 'commentCropX', 0, 100, 1)}
 ${ui.sl('上下', 'commentCropY', 0, 100, 1)}
 </div>
 <div class="pk-note">只在图片自己的框里移动和缩放，不影响页面排版。</div>`, false)}</div>
+        ${ui.grp('配色', `
+          <div data-css-only>${pairedColorRail()}</div>
+          <div data-punch-only><div class="pk-chips pk-tpl-grid"></div></div>
+          <div class="pk-cols pk-pair-custom">${ui.col('字色', 'ink')}${ui.col('纸色', 'paperColor')}</div>
+          <div data-punch-only><details class="pk-more"><summary>管理配色</summary>
+            <div class="pk-row"><input class="pk-in pk-tplname" placeholder="配色名" autocomplete="off"><div class="pk-btn" data-act="tpl-save">保存当前</div></div>
+            <div class="pk-row pk-btns"><div class="pk-btn" data-act="tpl-export">导出</div><div class="pk-btn" data-act="tpl-import">导入</div><div class="pk-btn pk-ghost" data-act="reset">恢复默认</div></div>
+          </details></div>`, true)}
         ${ui.grp('文字排版', `
           <div class="pk-sub">字体</div>
 <div class="pk-font-tabs">${Object.keys(FONT_CATS).map(c => `<button type="button" data-fontcat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
 <div class="pk-fonts">${Object.entries(FONTS).filter(([, f]) => !f.hidden).map(([k, f]) => `<b data-font="${k}" style="${f.fam ? `font-family:'${f.fam}'` : f.stack ? `font-family:${f.stack.replace(/"/g, "'")}` : ''}">${f.name}</b>`).join('')}</div>
           <div class="pk-note">左右滑动浏览字体，点击立即预览。</div>
-          ${pairedColorRail()}<div class="pk-cols pk-pair-custom">${ui.col('字色', 'ink')}${ui.col('纸色', 'paperColor')}</div>
           <div data-css-align-control>${ui.seg('对齐', 'textAlign', [['left', '左'], ['center', '中'], ['right', '右'], ['justify', '两端']])}</div><div class="pk-note" data-paper-align-note hidden>纸页文字排版固定上段左对齐、下段右对齐，不能用通用对齐设置修改。</div>
           ${ui.sl('字号', 'fontSize', 24, 80, 1)}
           ${ui.sl('行距', 'lineHeight', 1.2, 3.2, 0.05)}
@@ -3976,12 +3983,6 @@ ${ui.sl('上下', 'commentCropY', 0, 100, 1)}
           ${ui.sl('边距', 'padX', 20, 240, 2)}
           ${ui.tg('首行缩进', 'indent')}`, false)}
         <div data-punch-only class="pk-punch-suite">
-          ${ui.grp('配色', `
-            <div class="pk-chips pk-tpl-grid"></div>
-            <details class="pk-more"><summary>管理配色</summary>
-              <div class="pk-row"><input class="pk-in pk-tplname" placeholder="配色名" autocomplete="off"><div class="pk-btn" data-act="tpl-save">保存当前</div></div>
-              <div class="pk-row pk-btns"><div class="pk-btn" data-act="tpl-export">导出</div><div class="pk-btn" data-act="tpl-import">导入</div><div class="pk-btn pk-ghost" data-act="reset">恢复默认</div></div>
-            </details>`, true)}
           ${ui.grp('挖孔与碎片', `
             <div class="pk-row pk-btns">
               <div class="pk-btn" data-act="random">随机挖孔</div>
