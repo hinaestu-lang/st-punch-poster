@@ -3868,6 +3868,7 @@ function buildOverlay() {
         ${ui.grp('页面设置', `
           <div data-css-only><div class="pk-row pk-page-width"><span class="pk-l">页面宽度</span><input class="pk-in pk-width-edit" data-width-edit type="number" inputmode="numeric" min="300" max="900" step="10" aria-label="页面宽度"><span class="pk-width-unit">px</span></div>
           <div class="pk-row pk-btns pk-width-presets"><button class="pk-btn" type="button" data-widthpreset="390">390</button><button class="pk-btn" type="button" data-widthpreset="420">420</button><button class="pk-btn" type="button" data-widthpreset="440">440</button><button class="pk-btn" type="button" data-widthpreset="460">460</button></div></div>
+          <div data-punch-only>${ui.seg('版式', 'layoutMode', [['double', '双区（碎片区＋正文）'], ['single', '单区（只有正文）']])}</div>
           ${ui.seg('导出清晰度', 'width', [['1080', '标准'], ['1440', '高清']])}
           <div class="pk-note" data-css-only>宽度同步改变排版和导出；高度按内容自动延伸。</div>
         `, true)}
