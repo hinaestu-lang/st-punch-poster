@@ -2318,10 +2318,11 @@ function cssTemplateRecord() {
 // ── 模板列表：搜索、收藏、最近用过、分类、管理 ──
 // 内置模板的分类；自己导入的模板归到「导入」。
 const TEMPLATE_CATS=[
+  ['打孔器',['punch']],
   ['社交',['xhs_note','instagram_post','twitter_day','threads_day','threads_profile','social_post_compose','hupu_rating','bubble_chat','imessage_dark','app_postype']],
   ['阅读',['ao3_work','jinjiang_detail','ridi_book','comic_detail','book_excerpt_doubleframe','book_excerpt_cover','plain_text','paper_literary','paper_prose_left','page_margin_note','journal_article_first_page','dictionary_entry']],
   ['界面',['mp3_player','bluetooth_audio_panel','windows_notepad','ios_translate_sheet','ios_quote_menu','retro_game_window','today_photo_note']],
-  ['卡片',['punch','student_id_card','receipt_printer','music_core_fancam','showcase_photo','transparent_film']],
+  ['卡片',['student_id_card','receipt_printer','music_core_fancam','showcase_photo','transparent_film']],
 ];
 // 搜索时额外能匹配的叫法（模板名本身也能搜）
 const TEMPLATE_ALIASES={
