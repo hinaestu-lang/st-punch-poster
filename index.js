@@ -3851,29 +3851,32 @@ function buildOverlay() {
 
       <div class="pk-pane" data-pane="punch">
         ${ui.grp('页面设置', `
-          <div class="pk-row pk-page-width"><span class="pk-l">页面宽度</span><input class="pk-in pk-width-edit" data-width-edit type="number" inputmode="numeric" min="300" max="900" step="10" aria-label="页面宽度"><span class="pk-width-unit">px</span></div>
-          <div class="pk-row pk-btns pk-width-presets"><button class="pk-btn" type="button" data-widthpreset="390">390</button><button class="pk-btn" type="button" data-widthpreset="420">420</button><button class="pk-btn" type="button" data-widthpreset="440">440</button><button class="pk-btn" type="button" data-widthpreset="460">460</button></div>
+          <div data-css-only><div class="pk-row pk-page-width"><span class="pk-l">页面宽度</span><input class="pk-in pk-width-edit" data-width-edit type="number" inputmode="numeric" min="300" max="900" step="10" aria-label="页面宽度"><span class="pk-width-unit">px</span></div>
+          <div class="pk-row pk-btns pk-width-presets"><button class="pk-btn" type="button" data-widthpreset="390">390</button><button class="pk-btn" type="button" data-widthpreset="420">420</button><button class="pk-btn" type="button" data-widthpreset="440">440</button><button class="pk-btn" type="button" data-widthpreset="460">460</button></div></div>
           ${ui.seg('导出清晰度', 'width', [['1080', '标准'], ['1440', '高清']])}
-          <div class="pk-note">宽度同步改变排版和导出；高度按内容自动延伸。</div>
+          <div class="pk-note" data-css-only>宽度同步改变排版和导出；高度按内容自动延伸。</div>
         `, true)}
-${ui.grp('配图裁切', `
+<div data-crop-group>${ui.grp('图片裁切', `
+<div class="pk-seg pk-crop-tabs"><b data-crop-tab="skinImg">插图</b><b data-crop-tab="avatarCrop">头像</b><b data-crop-tab="commentCrop">评论头像</b></div>
+<div data-crop-pane="skinImg">
 ${ui.seg('适配', 'skinImgFit', [['cover','填满框'],['contain','完整显示']])}
 ${ui.sl('缩放', 'skinImgScale', .5, 3, .05)}
 ${ui.sl('左右', 'skinImgX', 0, 100, 1)}
 ${ui.sl('上下', 'skinImgY', 0, 100, 1)}
-<div class="pk-note">相对于图片占位框调整，不移动页面或占位框。</div>`, false)}
-${ui.grp('头像／封面裁切', `
+</div>
+<div data-crop-pane="avatarCrop">
 ${ui.seg('适配', 'avatarCropFit', [['cover','填满框'],['contain','完整显示']])}
 ${ui.sl('缩放', 'avatarCropScale', .5, 3, .05)}
 ${ui.sl('左右', 'avatarCropX', 0, 100, 1)}
 ${ui.sl('上下', 'avatarCropY', 0, 100, 1)}
-<div class="pk-note">相对于图片占位框调整，不移动页面或占位框。</div>`, false)}
-<div data-comment-avatar-options hidden>${ui.grp('评论头像裁切', `
+</div>
+<div data-crop-pane="commentCrop">
 ${ui.seg('适配', 'commentCropFit', [['cover','填满框'],['contain','完整显示']])}
 ${ui.sl('缩放', 'commentCropScale', .5, 3, .05)}
 ${ui.sl('左右', 'commentCropX', 0, 100, 1)}
 ${ui.sl('上下', 'commentCropY', 0, 100, 1)}
-<div class="pk-note">只调整评论头像，不影响头像和插图。</div>`, false)}</div>
+</div>
+<div class="pk-note">只在图片自己的框里移动和缩放，不影响页面排版。</div>`, false)}</div>
         ${ui.grp('文字排版', `
           <div class="pk-sub">字体</div>
 <div class="pk-font-tabs">${Object.keys(FONT_CATS).map(c => `<button type="button" data-fontcat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
@@ -3887,55 +3890,49 @@ ${ui.sl('上下', 'commentCropY', 0, 100, 1)}
           ${ui.sl('边距', 'padX', 20, 240, 2)}
           ${ui.tg('首行缩进', 'indent')}`, false)}
         <div data-punch-only class="pk-punch-suite">
-          ${ui.grp('打孔器', `
-        ${ui.grp('打孔器文案样式', `
-          <div data-double-only>${ui.seg('位置', 'sigPlace', [['scrap', '碎片区'], ['text', '正文区']])}</div>
-          ${ui.seg('文案对齐', 'sigAlign', [['left', '左'], ['center', '中'], ['right', '右']])}
-          ${ui.sl('文案字号', 'sigSize', 0.3, 1, 0.02)}
-          <div class="pk-cols">${ui.col('文案颜色', 'sigColor')}${colorRail('sigColor')}</div>`, false)}
-        ${ui.grp('打孔与碎片', `
-          <div class="pk-sub">选字</div>
-          <div class="pk-row pk-btns">
-            <div class="pk-btn" data-act="random">随机挖孔</div>
-            <div class="pk-step"><b data-act="minus">−</b><span class="pk-cnt"></span><b data-act="plus">+</b></div>
-            <div class="pk-btn pk-ghost" data-act="clear">清空</div>
-          </div>
-          <div class="pk-row"><input class="pk-in pk-sentence" placeholder="输入要挖的字句" autocomplete="off"><div class="pk-btn" data-act="match">选中</div></div>
-          ${ui.pick('孔形', 'holeShape', SHAPES, 'pk-shapes')}
-          ${ui.sl('大小', 'holeSize', 0.6, 2.5, 0.05)}
-          ${ui.tg('孔边阴影', 'holeShade')}
-          <div data-pieces-only>
-            <div class="pk-sub">碎片排列</div>
+          ${ui.grp('配色', `
+            <div class="pk-chips pk-tpl-grid"></div>
+            <details class="pk-more"><summary>管理配色</summary>
+              <div class="pk-row"><input class="pk-in pk-tplname" placeholder="配色名" autocomplete="off"><div class="pk-btn" data-act="tpl-save">保存当前</div></div>
+              <div class="pk-row pk-btns"><div class="pk-btn" data-act="tpl-export">导出</div><div class="pk-btn" data-act="tpl-import">导入</div><div class="pk-btn pk-ghost" data-act="reset">恢复默认</div></div>
+            </details>`, true)}
+          ${ui.grp('挖孔', `
+            <div class="pk-row pk-btns">
+              <div class="pk-btn" data-act="random">随机挖孔</div>
+              <div class="pk-step"><b data-act="minus">−</b><span class="pk-cnt"></span><b data-act="plus">+</b></div>
+              <div class="pk-btn pk-ghost" data-act="clear">清空</div>
+            </div>
+            <div class="pk-row"><input class="pk-in pk-sentence" placeholder="输入要挖的字句" autocomplete="off"><div class="pk-btn" data-act="match">选中</div></div>
+            ${ui.pick('孔形', 'holeShape', SHAPES, 'pk-shapes')}
+            ${ui.sl('孔大小', 'holeSize', 0.6, 2.5, 0.05)}
+            ${ui.seg('孔内', 'holeMode', [['back', '底板'], ['color', '纯色']])}
+            <div class="pk-cols">${ui.col('孔色', 'holeColor')}${colorRail('holeColor')}</div>
+            ${ui.tg('孔边阴影', 'holeShade')}`, true)}
+          <div data-pieces-only>${ui.grp('碎片', `
             ${ui.seg('位置', 'scrapPos', [['top', '上方'], ['bottom', '下方']])}
             ${ui.seg('排列', 'arrange', [['rows', '成行'], ['stairs', '阶梯'], ['scatter', '散落'], ['column', '竖排']])}
             <div data-layout-only="rows">${ui.sl('每行', 'rowLimit', 1, 20, 1)}</div>
             <div data-layout-only="column">${ui.sl('每列', 'columnLimit', 1, 20, 1)}</div>
-            ${ui.sl('大小错落', 'scrapVar', 0, 0.65, 0.01)}
-            ${ui.sl('倾斜', 'scrapTilt', 0, 0.5, 0.01)}
-            ${ui.sl('装饰', 'deco', 0, 20, 1)}
-            ${ui.tg('投影', 'scrapShadow')}
             <div class="pk-row pk-btns"><div class="pk-btn" data-act="reseed">重新排列</div></div>
-          </div>
-          <div class="pk-sub">孔洞颜色</div>
-          ${ui.seg('孔内', 'holeMode', [['back', '底板'], ['color', '纯色']])}
-          <div class="pk-cols">${ui.col('孔色', 'holeColor')}${colorRail('holeColor')}</div>
-`, true)}
-        <div data-punch-only>
-        ${ui.grp('纸张纹样', `
-          ${ui.pick('纸张纹样', 'paperTex', TEX)}
-          <div data-double-only>
-            <div class="pk-cols">${ui.col('碎片区底色', 'backColor')}${colorRail('backColor')}</div>
-            ${ui.pick('碎片区纹样', 'backTex', TEX)}
-          </div>`, true)}
-        ${ui.grp('打孔器图片', `
-          ${ui.img('纸张图片', 'paperImg')}
-          <div data-double-only>${ui.img('碎片区图片', 'backImg')}</div>`, true)}
-        ${ui.grp('打孔配色模板', `
-          <div class="pk-chips pk-tpl-grid"></div>
-          <div class="pk-row"><input class="pk-in pk-tplname" placeholder="模板名" autocomplete="off"><div class="pk-btn" data-act="tpl-save">保存</div></div>
-          <div class="pk-row pk-btns"><div class="pk-btn" data-act="tpl-export">导出</div><div class="pk-btn" data-act="tpl-import">导入</div><div class="pk-btn pk-ghost" data-act="reset">恢复默认</div></div>`, false)}
-        </div>
-          `, false)}
+            <details class="pk-more"><summary>更多调整</summary>
+              ${ui.sl('大小错落', 'scrapVar', 0, 0.65, 0.01)}
+              ${ui.sl('倾斜', 'scrapTilt', 0, 0.5, 0.01)}
+              ${ui.sl('装饰', 'deco', 0, 20, 1)}
+              ${ui.tg('投影', 'scrapShadow')}
+            </details>`, false)}</div>
+          ${ui.grp('纸张与文案', `
+            ${ui.pick('纸张纹样', 'paperTex', TEX)}
+            ${ui.img('纸张图片', 'paperImg')}
+            <div data-double-only>
+              <div class="pk-cols">${ui.col('碎片区底色', 'backColor')}${colorRail('backColor')}</div>
+              ${ui.pick('碎片区纹样', 'backTex', TEX)}
+              ${ui.img('碎片区图片', 'backImg')}
+            </div>
+            <div class="pk-sub">文案</div>
+            <div data-double-only>${ui.seg('位置', 'sigPlace', [['scrap', '碎片区'], ['text', '正文区']])}</div>
+            ${ui.seg('对齐', 'sigAlign', [['left', '左'], ['center', '中'], ['right', '右']])}
+            ${ui.sl('字号', 'sigSize', 0.3, 1, 0.02)}
+            <div class="pk-cols">${ui.col('文案颜色', 'sigColor')}${colorRail('sigColor')}</div>`, false)}
         </div>
 
       </div>
@@ -4262,6 +4259,7 @@ ${ui.sl('上下', 'commentCropY', 0, 100, 1)}
     const t = e.target.closest('[data-font],[data-act],[data-up],[data-clr],[data-imgreset],[data-fold],[data-tab],[data-tg],.pk-seg b,.pk-pick b,[data-tpl],[data-tpldel],[data-sigtpl],[data-sigtpldel],[data-repdel],[data-fontcat],[data-layout-tpl],[data-zine-tpl],[data-skin],[data-cssdel],[data-skin-group],[data-pubupload],[data-pubremove],[data-tune],[data-widthpreset],[data-color-key],[data-color-pair],[data-reptoggle]');
     if (!t) return;
     const s = store(), p = cur();
+    if(t.dataset.cropTab){st.cropTab=t.dataset.cropTab;syncCropTabs();return;}
     if(t.dataset.colorPair!=null){
       flushField();
       const pair=COLOR_PAIRS[Number(t.dataset.colorPair)];if(!pair)return;
@@ -4574,6 +4572,16 @@ function fillReps() {
   syncRepUI();
 }
 
+function syncCropTabs(){
+  if(!st.ov)return;
+  const list=st.cropAvailable||[];
+  if(!list.includes(st.cropTab))st.cropTab=list[0]||'';
+  st.ov.querySelectorAll('[data-crop-group]').forEach(el=>{el.hidden=!list.length;});
+  st.ov.querySelectorAll('[data-crop-tab]').forEach(el=>{el.hidden=!list.includes(el.dataset.cropTab);el.classList.toggle('on',el.dataset.cropTab===st.cropTab);});
+  // 只有一种图片时不用显示切换按钮
+  st.ov.querySelectorAll('.pk-crop-tabs').forEach(el=>{el.hidden=list.length<2;});
+  st.ov.querySelectorAll('[data-crop-pane]').forEach(el=>{el.hidden=el.dataset.cropPane!==st.cropTab;});
+}
 function syncLayoutControls() {
   if (!st.ov) return;
   const p=cur();
@@ -4583,7 +4591,11 @@ function syncLayoutControls() {
   st.ov.querySelectorAll('[data-layout-only]').forEach(el=>{el.hidden=el.dataset.layoutOnly!==p.arrange;});
   st.ov.querySelectorAll('[data-double-only]').forEach(el=>{el.hidden=single;});
   st.ov.querySelectorAll('[data-single-only]').forEach(el=>{el.hidden=!single;});
-  st.ov.querySelectorAll('[data-punch-only],[data-css-width-only],[data-css-only],[data-skin-editor],[data-nonpostype-image]').forEach(el=>{el.hidden=false;});
+  // 只显示当前模式用得上的设置：模板模式不显示打孔器，打孔模式不显示页面宽度、图片裁切这些模板专用项。
+  const cssMode=cssActive();
+  st.ov.querySelectorAll('[data-punch-only]').forEach(el=>{el.hidden=cssMode;});
+  st.ov.querySelectorAll('[data-css-width-only],[data-css-only]').forEach(el=>{el.hidden=!cssMode;});
+  st.ov.querySelectorAll('[data-skin-editor],[data-nonpostype-image]').forEach(el=>{el.hidden=false;});
   const id=String(p.pageSkin||'').replace(/^css:/,'');
   const literary=cssActive()&&id==='paper_literary';
   st.ov.querySelectorAll('[data-css-align-control]').forEach(el=>{el.hidden=literary;});
@@ -4598,6 +4610,10 @@ function syncLayoutControls() {
   const hasTemplateAvatar=/data-pk\s*=\s*(?:["']avatar["']|avatar(?=[\s>]))/i.test(templateHtml);
   const hasCommentAvatar=/data-pk\s*=\s*\\?["']?(?:threads-reply-avatar|comment-avatar)/i.test(templateHtml);
   st.ov.querySelectorAll('[data-comment-avatar-options]').forEach(el=>{el.hidden=!hasCommentAvatar;});
+  // 图片裁切：只列出这个模板真有的图片位；一个都没有就整组不显示。
+  const hasImageSlot=/data-pk\s*=\s*\\?["']?image["'\s>]/i.test(templateHtml);
+  st.cropAvailable=[['skinImg',hasImageSlot],['avatarCrop',hasTemplateAvatar],['commentCrop',hasCommentAvatar]].filter(([,ok])=>ok).map(([k])=>k);
+  syncCropTabs();
   st.ov.querySelectorAll('[data-imessage-options]').forEach(el=>{el.hidden=!isIMessage;});
   st.ov.querySelectorAll('[data-imessage-image-fields]').forEach(el=>{el.hidden=!p.imessageShowImage;});
   st.ov.querySelectorAll('[data-imessage-avatar-custom]').forEach(el=>{el.hidden=p.imessageAvatarMode!=='custom';});

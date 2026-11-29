@@ -699,3 +699,30 @@
 #pk-snip-overlay .pk-snip-selection-bar .pk-snip-soft:active{background:var(--sn-soft)!important}
 /* 拾取匣设置：收藏句子的三个按钮排一行 */
 #pk-snip-overlay .pk-snip-sentence-actions{grid-template-columns:repeat(3,1fr)}
+
+/* ── 面板控件缩小（数值可调） ── */
+/* 颜色圈：直径 */
+#pk-overlay .pk-color-rail{gap:8px;padding:6px 2px 10px}
+#pk-overlay .pk-color-rail button{flex:0 0 26px;width:26px;height:26px}
+/* 纸色+字色配色圈：直径和「字」的字号 */
+#pk-overlay .pk-pair-rail button{width:30px;height:30px;flex-basis:30px}
+#pk-overlay .pk-pair-rail button span{font-size:15px}
+/* 纹样 / 孔形方块：边长 */
+#pk-overlay .pk-pick{grid-template-columns:repeat(auto-fill,minmax(40px,1fr))}
+#pk-overlay .pk-pick b{gap:4px}
+#pk-overlay .pk-pick b i{width:30px;height:30px;border-radius:7px}
+/* 字体卡片：宽、高、字号 */
+#pk-overlay .pk-fonts b{width:88px!important;min-height:38px!important;padding:5px 6px!important;font-size:13px!important}
+/* 「更多调整」「管理配色」：点开才显示的少用项 */
+#pk-overlay details.pk-more{margin:4px 0 2px;border-top:1px solid var(--pk-line)}
+#pk-overlay details.pk-more>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:38px;font-size:12.5px;color:var(--pk-mute);cursor:pointer}
+#pk-overlay details.pk-more>summary::-webkit-details-marker{display:none}
+#pk-overlay details.pk-more>summary::after{content:'';width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin:0 4px 3px 0;transition:transform .15s}
+#pk-overlay details.pk-more[open]>summary::after{transform:rotate(-135deg);margin-bottom:-2px}
+/* 图片裁切的切换按钮 */
+#pk-overlay .pk-crop-tabs{margin:2px 0 6px}
+/* 配色模板：一排左右滑动的小圆（直径可调） */
+#pk-overlay .pk-tpl-grid{flex-wrap:nowrap!important;gap:8px!important;padding:6px 2px 10px!important}
+#pk-overlay .pk-tpl-grid .pk-tpl-card{flex:0 0 36px!important;width:36px!important;min-width:36px!important;height:38px!important}
+#pk-overlay .pk-palette-circle{width:32px!important;height:32px!important}
+#pk-overlay .pk-tpl-card .pk-tpl-del{width:15px;height:15px;font-size:12px}
