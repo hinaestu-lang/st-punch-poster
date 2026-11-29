@@ -3315,10 +3315,20 @@ function toggle(i) {
   else st.holes.splice(k, 1);
   schedule(); historyPush();
 }
+// 随机挖孔：每点一次都重新挖（不叠加），碎片排列也跟着重新打乱。
+// 把可挖的字平均分成 n 段，每段里随机挑一个，孔会散布在整篇文字里，不会挤在一处。
 function randomHoles(n) {
-  const taken = new Set(st.holes.map(h => h.i)), pool = [];
-  st.chars.forEach((c, i) => { if (!NO_RANDOM.test(c) && !taken.has(i)) pool.push(i); });
-  for (let t = 0; t < n && pool.length; t++) insertHole(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  const pool = [];
+  st.chars.forEach((c, i) => { if (!NO_RANDOM.test(c)) pool.push(i); });
+  st.holes = []; st.off = {}; st.free = [];
+  st.seed = (st.seed || 0) + 1 + Math.floor(Math.random() * 1000);
+  const count = Math.min(n, pool.length);
+  const picked = new Set();
+  for (let t = 0; t < count; t++) {
+    const from = Math.floor(t * pool.length / count), to = Math.floor((t + 1) * pool.length / count);
+    picked.add(pool[from + Math.floor(Math.random() * Math.max(1, to - from))]);
+  }
+  [...picked].sort((a, b) => a - b).forEach(i => st.holes.push({ i, br: false }));
   render(true); updatePreviewZoom(); historyPush('random');
 }
 function matchSentence(str) {
@@ -3972,7 +3982,7 @@ ${ui.sl('上下', 'commentCropY', 0, 100, 1)}
               <div class="pk-row"><input class="pk-in pk-tplname" placeholder="配色名" autocomplete="off"><div class="pk-btn" data-act="tpl-save">保存当前</div></div>
               <div class="pk-row pk-btns"><div class="pk-btn" data-act="tpl-export">导出</div><div class="pk-btn" data-act="tpl-import">导入</div><div class="pk-btn pk-ghost" data-act="reset">恢复默认</div></div>
             </details>`, true)}
-          ${ui.grp('挖孔', `
+          ${ui.grp('挖孔与碎片', `
             <div class="pk-row pk-btns">
               <div class="pk-btn" data-act="random">随机挖孔</div>
               <div class="pk-step"><b data-act="minus">−</b><span class="pk-cnt"></span><b data-act="plus">+</b></div>
@@ -3983,8 +3993,9 @@ ${ui.sl('上下', 'commentCropY', 0, 100, 1)}
             ${ui.sl('孔大小', 'holeSize', 0.6, 2.5, 0.05)}
             ${ui.seg('孔内', 'holeMode', [['back', '底板'], ['color', '纯色']])}
             <div class="pk-cols">${ui.col('孔色', 'holeColor')}${colorRail('holeColor')}</div>
-            ${ui.tg('孔边阴影', 'holeShade')}`, true)}
-          <div data-pieces-only>${ui.grp('碎片', `
+            ${ui.tg('孔边阴影', 'holeShade')}
+          <div data-pieces-only>
+            <div class="pk-sub">碎片</div>
             ${ui.seg('位置', 'scrapPos', [['top', '上方'], ['bottom', '下方']])}
             ${ui.seg('排列', 'arrange', [['rows', '成行'], ['stairs', '阶梯'], ['scatter', '散落'], ['column', '竖排']])}
             <div data-layout-only="rows">${ui.sl('每行', 'rowLimit', 1, 20, 1)}</div>
@@ -3995,7 +4006,8 @@ ${ui.sl('上下', 'commentCropY', 0, 100, 1)}
               ${ui.sl('倾斜', 'scrapTilt', 0, 0.5, 0.01)}
               ${ui.sl('装饰', 'deco', 0, 20, 1)}
               ${ui.tg('投影', 'scrapShadow')}
-            </details>`, false)}</div>
+            </details>
+          </div>`, true)}
           ${ui.grp('纸张与文案', `
             ${ui.pick('纸张纹样', 'paperTex', TEX)}
             ${ui.img('纸张图片', 'paperImg')}
