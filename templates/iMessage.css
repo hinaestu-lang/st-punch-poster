@@ -15,8 +15,9 @@
 .pk-css-page .im-video{width:31px;height:30px;margin-top:4px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2038%2032%22%3E%3Crect%20x%3D%221.7%22%20y%3D%225%22%20width%3D%2224%22%20height%3D%2222%22%20rx%3D%224.4%22%20stroke%3D%22%230a84ff%22%20stroke-width%3D%221.85%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22m26%2012%208-5v18l-8-5%22%20stroke%3D%22%230a84ff%22%20stroke-width%3D%221.85%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;flex:none}
 .pk-css-page .im-contact{position:absolute;left:65px;right:65px;top:13px;display:flex;align-items:center;flex-direction:column;gap:4px;min-width:0}
 .pk-css-page .im-avatar{position:relative;width:50px;height:50px;border-radius:50%;background:linear-gradient(170deg,#a8aeb9,#737986);overflow:hidden;display:block;flex:none}
-.pk-css-page .im-head{position:absolute;background:#fff;left:35%;top:21%;width:30%;height:34%;border-radius:50%}
-.pk-css-page .im-shoulders{position:absolute;left:15%;bottom:-14%;width:70%;height:46%;background:#fff;border-radius:50% 50% 15% 15%}
+/* 默认头像：im-head 圆头（宽高相等才是正圆），im-shoulders 肩膀（bottom 越大越往上、底下露出的灰边越多） */
+.pk-css-page .im-head{position:absolute;background:#fff;left:32%;top:18%;width:36%;height:36%;border-radius:50%}
+.pk-css-page .im-shoulders{position:absolute;left:18%;bottom:8%;width:64%;height:28%;background:#fff;border-radius:50%/60% 60% 40% 40%}
 .pk-css-page .im-avatar.im-has-img .im-head,.pk-css-page .im-avatar.im-has-img .im-shoulders{display:none}
 .pk-css-page .im-avatar img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important;max-width:none!important}
 .pk-css-page .im-contact-label{display:flex;align-items:center;justify-content:center;gap:5px;max-width:100%}
