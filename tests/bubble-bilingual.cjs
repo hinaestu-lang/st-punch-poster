@@ -1,9 +1,11 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const s=fs.readFileSync(require('node:path').join(__dirname,'../index.js'),'utf8');
-const a=s.indexOf('function bubbleBilingual('),b=s.indexOf('\nfunction ',a+10);
-const f=new Function(s.slice(a,b)+';return bubbleBilingual')();
-assert.deepEqual(f('나도 잘 지냈어♡（我也过得很好♡）'),{original:'나도 잘 지냈어♡',translation:'我也过得很好♡'});
-assert.deepEqual(f('“어느 쪽?”（哪边？）他反问，“거?”（吗？）'),{original:'“어느 쪽?”他反问，“거?”',translation:'“哪边？”他反问，“吗？”'});
-assert.equal(f('他笑了（很轻）。'),null);
-assert.equal(f('他说了句 hello（你好）就走了。'),null);
-console.log('Passed bubble bilingual whole-line and mixed narration');
+const a=s.indexOf('function bubbleBilingual('),b=s.indexOf('\nfunction ',s.indexOf('function bubbleSplit('));
+const [bi,split]=new Function(s.slice(a,b)+';return [bubbleBilingual,bubbleSplit]')();
+assert.deepEqual(bi('나도 잘 지냈어♡（我也过得很好♡）'),{original:'나도 잘 지냈어♡',translation:'我也过得很好♡'});
+assert.deepEqual(split('“어느 쪽?”（哪边？）他反问，“거?”（吗？）'),['“어느 쪽?”（哪边？）','他反问','“거?”（吗？）']);
+assert.deepEqual(split('“글쎄요.”（怎么说呢。）他把手插回口袋里，“그냥.”（随口说说。）他笑了。'),['“글쎄요.”（怎么说呢。）','他把手插回口袋里','“그냥.”（随口说说。）','他笑了。']);
+assert.deepEqual(split('他笑了（很轻）。'),['他笑了（很轻）。']);
+assert.deepEqual(split('他说了句 hello（你好）就走了。'),['他说了句 hello（你好）就走了。']);
+assert.deepEqual(split('나도 잘 지냈어♡（我也过得很好♡）'),['나도 잘 지냈어♡（我也过得很好♡）']);
+console.log('Passed bubble bilingual split');

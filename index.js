@@ -1765,43 +1765,38 @@ function bubbleRenderBilingual(paragraph,pair){
 }
 function bubbleBilingual(text){
   const value=String(text||'').trim();
-  const HAN=/[\u3400-\u9fff]/,FOREIGN=/[A-Za-z\u3040-\u30ff\uac00-\ud7af]/;
-  // 整行只有「外文（中文）」：保持原来的样子，上原文、下译文。
-  const whole=value.match(/^([\s\S]+?)\s*[（(]([^（）()]+)[）)]\s*$/);
-  if(whole){
-    const original=whole[1].trim(),translation=whole[2].trim();
-    if(FOREIGN.test(original)&&!HAN.test(original)&&HAN.test(translation))return {original,translation};
-  }
-  // 混排：一行里有中文叙述，夹着好几组「“外文”（中文）」，外文要在引号里。
-  // 上半＝去掉括号译文的原句；下半＝把外文换成译文的整句中文。
-  const QUOTES={'”':'“','」':'「','』':'『','’':'‘','"':'"'};
+  const match=value.match(/^([\s\S]+?)\s*[（(]([^（）()]+)[）)]\s*$/);
+  if(!match)return null;
+  const original=match[1].trim(),translation=match[2].trim();
+  // Require a foreign-language original and an explicitly bracketed Chinese translation.
+  if(!/[A-Za-z぀-ヿ가-힯]/.test(original)||/[㐀-鿿]/.test(original)||!/[㐀-鿿]/.test(translation))return null;
+  return {original,translation};
+}
+// 泡泡：一行里叙述和「“外文”（中文）」混在一起时，拆成好几个泡泡——
+// 每组台词一个双语泡泡，中间的叙述各自一个普通泡泡。外文要在引号里才拆。
+function bubbleSplit(text){
+  const value=String(text||'').trim();
+  if(bubbleBilingual(value))return [value];
+  const HAN=/[㐀-鿿]/,FOREIGN=/[A-Za-z぀-ヿ가-힯]/;
+  const QUOTES={'”':'“','」':'「','』':'『','’':'‘'};
   const re=/[（(]([^（）()]+)[）)]/g;
-  let original='',translation='',last=0,pairs=0,m;
+  const out=[];let last=0,m;
+  // 叙述单独成泡时，去掉结尾的逗号、顿号、冒号（句号问号保留）。
+  const pushNarration=t=>{t=t.trim().replace(/^[，,、；;：:\s]+|[，,、；;：:\s]+$/g,'');if(t)out.push(t);};
   while((m=re.exec(value))){
-    const chunk=value.slice(last,m.index),tr=m[1].trim();
-    let seg=null;
-    const tail=chunk.replace(/\s+$/,''),close=tail.slice(-1);
-    if(QUOTES[close]){
-      const open=tail.lastIndexOf(QUOTES[close],tail.length-2);
-      if(open>=0){
-        const inner=tail.slice(open+1,-1);
-        if(FOREIGN.test(inner)&&!HAN.test(inner))seg={start:open,end:tail.length,quoted:[QUOTES[close],close]};
-      }
-    }
-    // 叙述里没加引号的外文单词（如人名注释）不拆，免得整段被切成两半。
-    if(!seg||!HAN.test(tr)){
-      original+=value.slice(last,re.lastIndex);translation+=value.slice(last,re.lastIndex);
-    }else{
-      pairs++;
-      original+=tail.slice(0,seg.end)+chunk.slice(tail.length);
-      const said=seg.quoted&&!/^[“「『‘"]/.test(tr)?seg.quoted[0]+tr+seg.quoted[1]:tr;
-      translation+=tail.slice(0,seg.start)+said;
-    }
+    const chunk=value.slice(last,m.index),tail=chunk.replace(/\s+$/,''),close=tail.slice(-1);
+    if(!QUOTES[close]||!HAN.test(m[1]))continue;
+    const open=tail.lastIndexOf(QUOTES[close],tail.length-2);
+    if(open<0)continue;
+    const inner=tail.slice(open+1,-1);
+    if(!FOREIGN.test(inner)||HAN.test(inner))continue;
+    pushNarration(tail.slice(0,open));
+    out.push(tail.slice(open)+m[0]);
     last=re.lastIndex;
   }
-  if(!pairs)return null;
-  original+=value.slice(last);translation+=value.slice(last);
-  return {original:original.trim(),translation:translation.trim()};
+  if(!out.length)return [value];
+  pushNarration(value.slice(last));
+  return out;
 }
 
 function cssStabilizeCardEdges(root,templateId){
@@ -2118,7 +2113,8 @@ function cssFillTemplate(root, spec){
    });
   // Content is injected as text nodes only. No material from screenshot examples is copied.
    const raw=st.paraText.replace(/\r/g,'');
-   const lines=sourceParagraphParts(raw).filter(part=>templateId!=='bubble_chat'||!part.blank);
+   let lines=sourceParagraphParts(raw).filter(part=>templateId!=='bubble_chat'||!part.blank);
+   if(templateId==='bubble_chat')lines=lines.flatMap(part=>bubbleSplit(part.text).map(text=>({text,blank:false})));
    root.querySelectorAll('[data-pk="body"]').forEach(body=>{
      // Shared typography: one set of font/size/colour/spacing controls for Canvas and CSS.
      // Canvas works at 1080px design width; scale its text size down for a 390px webpage.
@@ -2147,6 +2143,7 @@ function cssFillTemplate(root, spec){
        pp.textContent=blank?'\u00a0':para;
        const bilingual=templateId==='bubble_chat'&&!blank?bubbleBilingual(para):null;
        if(bilingual)bubbleRenderBilingual(pp,bilingual);
+       if(templateId==='bubble_chat'&&!blank)pp.dataset.pkSrc=para;  // 编辑时还原成这个泡泡自己的原文
        // Render line-wrapped source text naturally. This overrides template
        // pre-wrap rules, which otherwise recreate the original visual bug.
        if(!blank)pp.style.setProperty('white-space','normal','important');
@@ -3663,7 +3660,8 @@ function beginInlineEdit(){
         const empty=document.createElement('p');empty.className='pk-css-paragraph';body.appendChild(empty);
       }
       bubbleMessageNodes(body).forEach((node,i)=>{
-        if(parts[i])node.textContent=parts[i].text;
+        const srcText=node.dataset?.pkSrc??parts[i]?.text;
+        if(srcText!=null)node.textContent=srcText;
         node.style.setProperty('white-space','pre-wrap','important');
       });
     }
