@@ -6037,19 +6037,26 @@ function snippetRenderLibrary(area){
   }
   if(![...choose.options].some(o=>o.value===snippetFilter))snippetFilter='all';
   choose.value=snippetFilter;
-  choose.onchange=()=>{snippetFilter=choose.value;snippetChosen.clear();snippetVisibleCounts.clear();snippetRenderList(area.querySelector('.pk-snip-list'));};
+  // 换角色 / 标签后整页重画，聊天下拉才会跟着只列这个角色出现过的聊天
+  choose.onchange=()=>{snippetFilter=choose.value;snippetChosen.clear();snippetVisibleCounts.clear();renderSnippetBox();};
   const tags=document.createElement('select');tags.setAttribute('aria-label','按标签筛选');
   for(const tag of ['',...new Set(snippetStore().flatMap(item=>snippetTags(item.tags)))]){
     const option=document.createElement('option');option.value=tag;option.textContent=tag||'全部标签';tags.appendChild(option);
   }
   if(![...tags.options].some(o=>o.value===snippetTagFilter))snippetTagFilter='';
   tags.value=snippetTagFilter;
-  tags.onchange=()=>{snippetTagFilter=tags.value;snippetChosen.clear();snippetVisibleCounts.clear();snippetRenderList(area.querySelector('.pk-snip-list'));};
+  tags.onchange=()=>{snippetTagFilter=tags.value;snippetChosen.clear();snippetVisibleCounts.clear();renderSnippetBox();};
   // 按聊天筛选：当前聊天排最前，其余按收藏里出现的聊天列出
   const chats=document.createElement('select');chats.setAttribute('aria-label','按聊天筛选');
   const here=snippetChatIdentity();
-  const chatIds=[...new Set(snippetStore().map(item=>String(item?.sourceChat||'')).filter(id=>id&&id!==here))];
-  for(const [id,name] of [['','全部聊天'],['__current','当前聊天'],...chatIds.map(id=>[id,snippetChatLabel(id)])]){
+  // 只列出「已选角色、标签」下真有句子的聊天
+  const roleKeyOf=item=>snippetFilter.includes('#')?snippetGroupOf(item,files).key:snippetRoleOf(item).key;
+  const scoped=snippetStore().filter(item=>item&&typeof item.text==='string'
+    &&(snippetFilter==='all'||roleKeyOf(item)===snippetFilter)
+    &&(!snippetTagFilter||snippetTags(item.tags).includes(snippetTagFilter)));
+  const chatIds=[...new Set(scoped.map(item=>String(item?.sourceChat||'')).filter(id=>id&&id!==here))];
+  const hasHere=scoped.some(item=>String(item?.sourceChat||'')===here);
+  for(const [id,name] of [['','全部聊天'],...(hasHere?[['__current','当前聊天']]:[]),...chatIds.map(id=>[id,snippetChatLabel(id)])]){
     const option=document.createElement('option');option.value=id;option.textContent=name;chats.appendChild(option);
   }
   if(![...chats.options].some(o=>o.value===snippetChatFilter))snippetChatFilter='';
@@ -6194,7 +6201,8 @@ function snippetRenderDetail(area){
 function snippetChatLabel(id){
   const text=String(id||'');
   if(text===snippetChatIdentity())return '当前聊天';
-  return text.replace(/@(\d+)h(\d+)m\d+s(\d+ms)?$/,' $1:$2').slice(0,60)||'未知聊天';
+  // 「陈序 v2 - 2026-11-19@06h48m17s727ms - Checkpoint #2」→「陈序 v2 - 2026-11-19 06:48 - Checkpoint #2」
+  return text.replace(/@(\d+)h(\d+)m\d+s(?:\d+ms)?/g,' $1:$2').slice(0,60)||'未知聊天';
 }
 function snippetSourceMessage(item){
   if(!item?.sourceChat||item.sourceChat!==snippetChatIdentity()||!Number.isInteger(item.messageId))return null;
