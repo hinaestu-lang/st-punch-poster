@@ -115,7 +115,7 @@ const BASE = {
   scrapShadow: true,        // 碎片阴影
   deco: 0,                  // 空白装饰碎片数量
 
-  pubAuthor: '{{char}}',      // 全模板共用的作者（可修改）
+  pubAuthor: '',             // 全模板共用的作者；留空 = 自动用 {{char}}
   pubNote: '',              // 全模板共用的附注 / 题记，支持换行
   pubDate: '',              // 全模板共用日期，留空为今天
   sig1: '{{char}}',         // 署名第一行，可用 {{char}} {{user}} {{date}}，留空不显示
@@ -233,6 +233,7 @@ function store() {
     for(const k of ['skinImg','paperImg','backImg','postypeAvatarImg','threadsReplyAvatarImg','imessageImage','imessageAvatarImg'])
       if(typeof s.cur[k]!=='string')s.cur[k]='';
     if(typeof s.cur.pageSkin!=='string')s.cur.pageSkin='punch';
+    if(s.cur.pubAuthor==='{{char}}')s.cur.pubAuthor='';  // 作者留空即默认 {{char}}
     // Upgrade older positional signatures without modifying existing new fields.
     if (!s.cur.pkSharedCopyV32) {
       const old = s.cur;
@@ -359,6 +360,7 @@ function beginMessageDraft(messageId,draftKey='chat') {
   if(saved&&typeof saved==='object'&&!Array.isArray(saved)){
     for(const key of MESSAGE_TEXT_FIELDS)if(typeof saved[key]==='string')p[key]=saved[key];
   }
+  if(p.pubAuthor==='{{char}}')p.pubAuthor='';  // 旧数据：作者框里存的 {{char}} 改回留空，显示成灰色占位
   st.lastOpenedChat=chat;
   st.lastOpenedMessageId=messageId;
   st.draftKey=draftKey;
@@ -4424,7 +4426,7 @@ ${ui.sl('上下', 'commentCropY', 0, 100, 1)}
         SIG_KEYS.forEach(k => { if(k in src) p[k]=src[k]; });
       } else {
         if(src.sig1 && src.sig1 !== '{{char}}') p.pubTitle=src.sig1;
-        p.pubAuthor='{{char}}';
+        p.pubAuthor='';
         p.pubNote=[src.sig2==='{{user}}'?'':src.sig2,src.sig3,src.sig4].filter(Boolean).join('\n');
         for(const k of ['sigAlign','sigPlace','sigSize','sigColor']) if(k in src)p[k]=src[k];
       }
