@@ -3875,10 +3875,10 @@ ${ui.sl('左右', 'commentCropX', 0, 100, 1)}
 ${ui.sl('上下', 'commentCropY', 0, 100, 1)}
 <div class="pk-note">只调整评论头像，不影响头像和插图。</div>`, false)}</div>
         ${ui.grp('文字排版', `
-          ${ui.grp('字体', `
+          <div class="pk-sub">字体</div>
 <div class="pk-font-tabs">${Object.keys(FONT_CATS).map(c => `<button type="button" data-fontcat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
 <div class="pk-fonts">${Object.entries(FONTS).filter(([, f]) => !f.hidden).map(([k, f]) => `<b data-font="${k}" style="${f.fam ? `font-family:'${f.fam}'` : f.stack ? `font-family:${f.stack.replace(/"/g, "'")}` : ''}">${f.name}</b>`).join('')}</div>
-          <div class="pk-note">左右滑动浏览字体，点击立即预览。</div>`, false)}
+          <div class="pk-note">左右滑动浏览字体，点击立即预览。</div>
           ${pairedColorRail()}<div class="pk-cols pk-pair-custom">${ui.col('字色', 'ink')}${ui.col('纸色', 'paperColor')}</div>
           <div data-css-align-control>${ui.seg('对齐', 'textAlign', [['left', '左'], ['center', '中'], ['right', '右'], ['justify', '两端']])}</div><div class="pk-note" data-paper-align-note hidden>纸页文字排版固定上段左对齐、下段右对齐，不能用通用对齐设置修改。</div>
           ${ui.sl('字号', 'fontSize', 24, 80, 1)}
