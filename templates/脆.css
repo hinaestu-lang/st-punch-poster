@@ -83,3 +83,94 @@
 .pk-css-page .th-article{flex:0 0 auto!important}
 .pk-css-page .th-content{flex:0 1 auto!important;min-height:0!important}
 .pk-css-page .th-page-count{margin-top:9px!important}
+
+/* @pk-theme-start */
+/* 「样式 → 日夜间」切到夜间时的配色（自动生成后手调；数值可改） */
+.pk-css-page[data-pk-theme="dark"] {
+  background: #121212!important;
+  color: #e4e4e4;
+}
+.pk-css-page[data-pk-theme="dark"] .th-app {
+  background: #121212;
+  color: #e4e4e4;
+}
+.pk-css-page[data-pk-theme="dark"] .th-nav-title strong {
+  color: #e5e5e5;
+}
+.pk-css-page[data-pk-theme="dark"] .th-nav-title small {
+  color: #777777;
+}
+.pk-css-page[data-pk-theme="dark"] .th-more {
+  border: 1.7px solid #dedede;
+}
+.pk-css-page[data-pk-theme="dark"] .th-avatar {
+  background: #222222;
+  color: #bbbbbb;
+}
+.pk-css-page[data-pk-theme="dark"] .th-name {
+  color: #e4e4e4;
+}
+.pk-css-page[data-pk-theme="dark"] .th-date {
+  color: #797979;
+}
+.pk-css-page[data-pk-theme="dark"] .th-brand {
+  color: #d9d9d9;
+}
+.pk-css-page[data-pk-theme="dark"] .th-content {
+  color: #e1e1e1;
+}
+.pk-css-page[data-pk-theme="dark"] .th-page-count {
+  background: #1f1f20;
+  color: #8b8b8b;
+}
+.pk-css-page[data-pk-theme="dark"] .th-metrics {
+  color: #adadad;
+}
+.pk-css-page[data-pk-theme="dark"] .th-activity {
+  border-top: 1px solid #222222;
+  background: #121212;
+}
+.pk-css-page[data-pk-theme="dark"] .th-topic-row {
+  border-bottom: 1px solid #232323;
+}
+.pk-css-page[data-pk-theme="dark"] .th-topic-count {
+  color: #7e7e7e;
+}
+.pk-css-page[data-pk-theme="dark"] .th-sort {
+  border-bottom: 1px solid #272727;
+  color: #e1e1e1;
+}
+.pk-css-page[data-pk-theme="dark"] .th-sort>span {
+  color: #8b8b8b;
+}
+.pk-css-page[data-pk-theme="dark"] .th-caret {
+  border-right: 1.5px solid #bbbbbb;
+  border-bottom: 1.5px solid #bbbbbb;
+}
+.pk-css-page[data-pk-theme="dark"] .th-comment {
+  border-bottom: 1px solid #212121;
+}
+.pk-css-page[data-pk-theme="dark"] .th-reply-avatar {
+  background: #232324;
+  color: #9c9c9c;
+}
+.pk-css-page[data-pk-theme="dark"] .th-reply-name {
+  color: #e4e4e4!important;
+}
+.pk-css-page[data-pk-theme="dark"] .th-reply-time {
+  color: #797979;
+}
+.pk-css-page[data-pk-theme="dark"] .th-reply-menu {
+  color: #acacac;
+}
+.pk-css-page[data-pk-theme="dark"] .th-reply-content {
+  color: #e0e0e0;
+}
+.pk-css-page[data-pk-theme="dark"] .th-reply-metrics {
+  color: #8b8b8b;
+}
+.pk-css-page[data-pk-theme="dark"] .th-reply-metrics b {
+  color: #8b8b8b;
+}
+.pk-css-page[data-pk-theme="dark"] .th-back, .pk-css-page[data-pk-theme="dark"] .th-bell, .pk-css-page[data-pk-theme="dark"] .th-more, .pk-css-page[data-pk-theme="dark"] .th-heart, .pk-css-page[data-pk-theme="dark"] .th-message, .pk-css-page[data-pk-theme="dark"] .th-repeat, .pk-css-page[data-pk-theme="dark"] .th-send, .pk-css-page[data-pk-theme="dark"] .th-threads-mark { filter:invert(1) brightness(.85); }  /* 夜间图标反色；brightness 调亮暗 */
+/* @pk-theme-end */

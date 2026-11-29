@@ -90,3 +90,79 @@
 .pk-css-page .ps-dock{box-shadow:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#fff!important;isolation:isolate}
 .pk-css-page .ps-channel{background:#fff!important;box-shadow:none!important;filter:none!important}
 .pk-css-page .ps-document{background:#fff!important}
+
+/* @pk-theme-start */
+/* 「样式 → 日夜间」切到夜间时的配色（自动生成后手调；数值可改） */
+.pk-css-page[data-pk-theme="dark"] {
+  color: #e2e2e3;
+  background: #121212;
+}
+.pk-css-page[data-pk-theme="dark"] .ps-document {
+  background: #121212;
+}
+.pk-css-page[data-pk-theme="dark"] .ps-channel {
+  border-bottom: 1px solid #28282a;
+}
+.pk-css-page[data-pk-theme="dark"] .ps-follow {
+  background: #dcdcdd;
+  color: #121212;
+}
+.pk-css-page[data-pk-theme="dark"] .ps-byline {
+  border-bottom: 1px solid #282829;
+}
+.pk-css-page[data-pk-theme="dark"] .ps-avatar,
+.pk-css-page[data-pk-theme="dark"] .ps-smallavatar {
+  background: #222528;
+  color: #97999e;
+}
+.pk-css-page[data-pk-theme="dark"] .ps-author-name {
+  color: var(--pk-signature-color,#e2e2e3);
+}
+.pk-css-page[data-pk-theme="dark"] .ps-meta {
+  color: #808085;
+}
+.pk-css-page[data-pk-theme="dark"] .ps-bytools {
+  color: #dcdcde;
+}
+.pk-css-page[data-pk-theme="dark"] .ps-translation {
+  background: #1e1e20;
+}
+.pk-css-page[data-pk-theme="dark"] .ps-translation p {
+  color: #717277;
+}
+.pk-css-page[data-pk-theme="dark"] .ps-translation>b {
+  background: #121212;
+}
+.pk-css-page[data-pk-theme="dark"] .ps-neighbor {
+  border-top: 1px solid #28282a;
+}
+.pk-css-page[data-pk-theme="dark"] .ps-neighbor>div {
+  border-bottom: 1px solid #28282a;
+}
+.pk-css-page[data-pk-theme="dark"] .ps-neighbor .ps-icon {
+  color: #898a8c;
+}
+.pk-css-page[data-pk-theme="dark"] .ps-author-card {
+  border: 1px solid #29292c;
+}
+.pk-css-page[data-pk-theme="dark"] .ps-author-desc strong {
+  color: var(--pk-signature-color,#e2e2e3);
+}
+.pk-css-page[data-pk-theme="dark"] .ps-author-desc small {
+  color: #78797c;
+}
+.pk-css-page[data-pk-theme="dark"] .ps-dock {
+  background: #121212;
+  border: 1px solid #28282a;
+}
+.pk-css-page[data-pk-theme="dark"] .ps-dock {
+  background: #121212!important;
+}
+.pk-css-page[data-pk-theme="dark"] .ps-channel {
+  background: #121212!important;
+}
+.pk-css-page[data-pk-theme="dark"] .ps-document {
+  background: #121212!important;
+}
+.pk-css-page[data-pk-theme="dark"] .ps-icon[data-pk-icon]::before { filter:invert(1) brightness(.85)!important; }  /* 夜间图标反色 */
+/* @pk-theme-end */

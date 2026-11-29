@@ -63,3 +63,20 @@
 
 /* iOS compatibility: old shared inline ink styles must not tint chat text. */
 .pk-css-page .im-contact-name,.pk-css-page .im-contact-fallback,.pk-css-page .im-sent-group:not(:has(.im-row)),.pk-css-page .im-body .pk-css-paragraph{-webkit-text-fill-color:#fff!important}
+/* @pk-theme-start */
+/* 「样式 → 日夜间」切到日间时的配色（数值可改） */
+.pk-css-page[data-pk-theme="light"] { background:#ffffff!important; color:#000000!important; }  /* 页面底色 / 默认字色 */
+.pk-css-page[data-pk-theme="light"] .im-app, .pk-css-page[data-pk-theme="light"] .im-chat { background:#ffffff; color:#000000; }
+.pk-css-page[data-pk-theme="light"] .im-nav { background:#f6f6f6; border-bottom:1px solid #e3e3e6; }  /* 顶栏底色 */
+.pk-css-page[data-pk-theme="light"] .im-avatar { background:linear-gradient(170deg,#a5a9b1,#868a92); }  /* 默认头像底 */
+.pk-css-page[data-pk-theme="light"] .im-contact-name, .pk-css-page[data-pk-theme="light"] .im-contact-fallback { color:#000000!important; -webkit-text-fill-color:#000000!important; }  /* 联系人名 */
+.pk-css-page[data-pk-theme="light"] .im-chevron { border-right:1.5px solid #b8b8ba; border-top:1.5px solid #b8b8ba; }
+.pk-css-page[data-pk-theme="light"] .im-date, .pk-css-page[data-pk-theme="light"] .im-service, .pk-css-page[data-pk-theme="light"] .im-datetime, .pk-css-page[data-pk-theme="light"] .im-read { color:#8e8e93!important; }  /* 时间/已读 */
+.pk-css-page[data-pk-theme="light"] .im-in .im-bubble, .pk-css-page[data-pk-theme="light"] .im-body:not(:has(.im-row))>p.pk-css-paragraph { background:#e9e9eb!important; color:#000000!important; -webkit-text-fill-color:#000000!important; }  /* 收到的气泡 */
+.pk-css-page[data-pk-theme="light"] .im-out .im-bubble, .pk-css-page[data-pk-theme="light"] .im-sent-group:not(:has(.im-row)):not(:empty) { color:#ffffff!important; -webkit-text-fill-color:#ffffff!important; }  /* 发出的气泡字 */
+.pk-css-page[data-pk-theme="light"] .im-body:not(:has(.im-row)) { color:#000000!important; }
+.pk-css-page[data-pk-theme="light"] .im-photo-frame { background:#ebebec; border:1px solid #d9d9db; color:#818184; }
+.pk-css-page[data-pk-theme="light"] .im-photo-hint { color:#818184; }
+.pk-css-page[data-pk-theme="light"] .im-body .pk-css-paragraph, .pk-css-page[data-pk-theme="light"] .im-in .im-bubble * { -webkit-text-fill-color:#000000!important; }
+.pk-css-page[data-pk-theme="light"] .im-out .im-bubble * { -webkit-text-fill-color:#ffffff!important; }
+/* @pk-theme-end */

@@ -45,3 +45,44 @@
 .pk-css-page .thp-user-plus{width:21px;height:21px;background-image:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTExMTExIiBzdHJva2Utd2lkdGg9IjEuOSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMy4yIDkuMlYzLjRtLTIuOSAyLjloNS44Ii8+PGNpcmNsZSBjeD0iMTUuOCIgY3k9IjcuOSIgcj0iMy40NSIvPjxwYXRoIGQ9Ik04LjcgMjAuN3YtMS42YzAtMy4yNSAyLjY1LTUuMDUgNi45NS01LjA1czcgMS44IDcgNS4wNXYxLjZaIi8+PC9zdmc+)}
 .pk-css-page .thp-screen [hidden]{display:none!important}
 @media(max-width:355px){.pk-css-page .thp-top{gap:14px}.pk-css-page .thp-top-actions{gap:17px;padding-right:0}.pk-css-page .thp-main-row{gap:10px}.pk-css-page .thp-avatar{width:78px;height:78px}.pk-css-page .thp-stat-row{grid-template-columns:minmax(55px,1fr) minmax(64px,1fr) minmax(35px,.5fr)}.pk-css-page .thp-stat strong{font-size:14px!important}.pk-css-page .thp-stat span{font-size:12px!important}}
+
+/* @pk-theme-start */
+/* 「样式 → 日夜间」切到夜间时的配色（自动生成后手调；数值可改） */
+.pk-css-page[data-pk-theme="dark"] {
+  background: #282828!important;
+  color: #e7e7e7!important;
+}
+.pk-css-page[data-pk-theme="dark"] .thp-screen {
+  background: #121212;
+  color: #e7e7e7;
+}
+.pk-css-page[data-pk-theme="dark"] .thp-username {
+  color: #eaeaea!important;
+}
+.pk-css-page[data-pk-theme="dark"] .thp-avatar {
+  background: #26282a;
+  color: #a9b0b6;
+}
+.pk-css-page[data-pk-theme="dark"] .thp-display-name {
+  color: #eaeaea!important;
+}
+.pk-css-page[data-pk-theme="dark"] .thp-stat {
+  color: #eaeaea;
+}
+.pk-css-page[data-pk-theme="dark"] .thp-bio {
+  color: #e7e7e7;
+}
+.pk-css-page[data-pk-theme="dark"] .thp-extra {
+  color: #e6e6e6;
+}
+.pk-css-page[data-pk-theme="dark"] .thp-thread-chip {
+  border: 1px solid #333333;
+  background: #121212;
+  color: #eaeaea;
+}
+.pk-css-page[data-pk-theme="dark"] .thp-bottom-actions>span {
+  background: #282828;
+  color: #e8e8e8;
+}
+.pk-css-page[data-pk-theme="dark"] .thp-icon { filter:invert(1) brightness(.85); }  /* 夜间图标反色 */
+/* @pk-theme-end */
