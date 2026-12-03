@@ -672,7 +672,6 @@ function imgOf(src) {
   return e.ok ? e.img : null;
 }
 
-const GF = 'https://fonts.googleapis.com/css2?display=swap&family=';
 const ZF = id => `https://fontsapi.zeoseven.com/${id}/main/result.css`;
 // Curated reading/poster fonts. Previous IDs stay below as hidden options,
 // so templates saved in older versions continue to render unchanged.
@@ -683,12 +682,12 @@ const FONTS = {
   zhuque: { name: '朱雀仿宋', fam: 'Zhuque Fangsong (technical preview)', css: ZF(7), stack: '"Zhuque Fangsong (technical preview)","STFangsong","Songti SC",serif' },
   clearsong: { name: '屏显臻宋', fam: 'Clear Han Serif', css: ZF(79), stack: '"Clear Han Serif","Songti SC",serif' },
   chillhuo: { name: '寒蝉活宋', fam: 'ChillHuoSong_F', css: ZF(875), stack: '"ChillHuoSong_F","Songti SC",serif' },
-  notoserif: { name: '思源宋体', fam: 'Noto Serif SC', css: GF + 'Noto+Serif+SC:wght@400', stack: '"Noto Serif SC",serif' },
+  notoserif: { name: '思源宋体', fam: 'Noto Serif CJK', css: ZF(285), stack: '"Noto Serif CJK","Songti SC",serif' },
   heiti: { name: '黑体', stack: '"PingFang SC","Heiti SC","Noto Sans SC","Microsoft YaHei",sans-serif' },
-  notosans: { name: '思源黑体', fam: 'Noto Sans SC', css: GF + 'Noto+Sans+SC:wght@400', stack: '"Noto Sans SC",sans-serif' },
+  notosans: { name: '思源黑体', fam: 'Noto Sans CJK', css: ZF(69), stack: '"Noto Sans CJK","PingFang SC",sans-serif' },
   taipei: { name: '台北黑体', fam: 'Taipei Sans TC Beta', css: ZF(2112), stack: '"Taipei Sans TC Beta","PingFang TC",sans-serif' },
   kaiti: { name: '楷体', stack: '"Kaiti SC","STKaiti","KaiTi",serif' },
-  wenkai: { name: '霞鹜文楷', fam: 'LXGW WenKai', css: 'https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css', stack: '"LXGW WenKai",serif' },
+  wenkai: { name: '霞鹜文楷', fam: 'LXGW WenKai', css: ZF(292), stack: '"LXGW WenKai",serif' },
   yuangu: { name: '源古宋体', fam: 'YuanGuSong-TGC Book', css: ZF(612), stack: '"YuanGuSong-TGC Book","Songti SC",serif' },
   jinshu: { name: '寒蝉锦书宋', fam: '寒蝉锦书宋', css: ZF(2245), stack: '"寒蝉锦书宋","Songti SC",serif' },
   nano: { name: '纳米老宋', fam: 'NanoOldSong-A', css: ZF(467), stack: '"NanoOldSong-A","Songti SC",serif' },
@@ -707,22 +706,26 @@ const FONTS = {
   chillround: { name: '寒蝉全圆', fam: '寒蝉全圆体', css: ZF(3), stack: '"寒蝉全圆体","PingFang SC",sans-serif' },
   chillsemi: { name: '寒蝉半圆', fam: '寒蝉半圆体', css: ZF(243), stack: '"寒蝉半圆体","PingFang SC",sans-serif' },
   deyi: { name: '得意黑', fam: 'Smiley Sans Oblique', css: ZF(92), stack: '"Smiley Sans Oblique","PingFang SC",sans-serif' },
-    upload: { name: '上传字体' },
+  xiaowei: { name: '站酷小薇', fam: 'ZCOOL XiaoWei', css: ZF(265), stack: '"ZCOOL XiaoWei",serif' },
+  marker: { name: '霞鹜漫黑', fam: 'LXGW Marker Gothic', css: ZF(134), stack: '"LXGW Marker Gothic","PingFang SC",sans-serif' },
+  huokai: { name: '寒蝉活楷', fam: 'ChillHuoKai', css: ZF(874), stack: '"ChillHuoKai","STKaiti",serif' },
+  junjun: { name: '荆南俊俊体', fam: '荆南俊俊体', css: ZF(297), stack: '"荆南俊俊体","PingFang SC",sans-serif' },
+  upload: { name: '上传字体' },
   // Older saved templates may reference these keys; keep their definitions.
-  xiaowei: { name: '站酷小薇', fam: 'ZCOOL XiaoWei', css: GF + 'ZCOOL+XiaoWei', stack: '"ZCOOL XiaoWei",serif', hidden: true },
-  mashan: { name: '马善政', fam: 'Ma Shan Zheng', css: GF + 'Ma+Shan+Zheng', stack: '"Ma Shan Zheng",cursive', hidden: true },
-  longcang: { name: '龙藏体', fam: 'Long Cang', css: GF + 'Long+Cang', stack: '"Long Cang",cursive', hidden: true },
-  kuaile: { name: '快乐体', fam: 'ZCOOL KuaiLe', css: GF + 'ZCOOL+KuaiLe', stack: '"ZCOOL KuaiLe",sans-serif', hidden: true },
-  notoseriftc: { name: '繁体明体', fam: 'Noto Serif TC', css: GF + 'Noto+Serif+TC:wght@400', stack: '"Noto Serif TC","Songti TC",serif', hidden: true },
-  notosanstc: { name: '繁体黑体', fam: 'Noto Sans TC', css: GF + 'Noto+Sans+TC:wght@400', stack: '"Noto Sans TC","PingFang TC",sans-serif', hidden: true },
-  qingke: { name: '青刻黄油', fam: 'ZCOOL QingKe HuangYou', css: GF + 'ZCOOL+QingKe+HuangYou', stack: '"ZCOOL QingKe HuangYou",sans-serif', hidden: true },
-  zhigmang: { name: '志莽行书', fam: 'Zhi Mang Xing', css: GF + 'Zhi+Mang+Xing', stack: '"Zhi Mang Xing",cursive', hidden: true },
-  liujian: { name: '毛草体', fam: 'Liu Jian Mao Cao', css: GF + 'Liu+Jian+Mao+Cao', stack: '"Liu Jian Mao Cao",cursive', hidden: true },
-  notoserifhk: { name: '港式明体', fam: 'Noto Serif HK', css: GF + 'Noto+Serif+HK:wght@400', stack: '"Noto Serif HK","Songti TC",serif', hidden: true },
+  mashan: { name: '马善政', fam: 'Ma Shan Zheng', css: ZF(31), stack: '"Ma Shan Zheng",cursive', hidden: true },
+  longcang: { name: '龙藏体', fam: 'Long Cang', css: ZF(249), stack: '"Long Cang",cursive', hidden: true },
+  kuaile: { name: '快乐体', fam: 'ZCOOL KuaiLe', css: ZF(47), stack: '"ZCOOL KuaiLe",sans-serif', hidden: true },
+  notoseriftc: { name: '繁体明体', fam: 'Noto Serif CJK', css: ZF(285), stack: '"Noto Serif CJK","Songti TC",serif', hidden: true },
+  notosanstc: { name: '繁体黑体', fam: 'Noto Sans CJK', css: ZF(69), stack: '"Noto Sans CJK","PingFang TC",sans-serif', hidden: true },
+  qingke: { name: '青刻黄油', fam: 'ZCOOL QingKe HuangYou', css: 'https://cdn.jsdelivr.net/npm/fontsource-zcool-qingke-huangyou@4.0.0/400.css', stack: '"ZCOOL QingKe HuangYou",sans-serif', hidden: true },
+  zhigmang: { name: '志莽行书', fam: 'Zhi Mang Xing', css: ZF(72), stack: '"Zhi Mang Xing",cursive', hidden: true },
+  liujian: { name: '毛草体', fam: 'Liu Jian Mao Cao', css: ZF(82), stack: '"Liu Jian Mao Cao",cursive', hidden: true },
+  notoserifhk: { name: '港式明体', fam: 'Noto Serif CJK', css: ZF(285), stack: '"Noto Serif CJK","Songti TC",serif', hidden: true },
 };
 // Each font appears in only its most useful groups; saved font keys remain supported.
 const FONT_CATS = {
   常用: ['songti','kinghwa','huiwen','notoserif','heiti','notosans','kaiti','wenkai','upload'],
+  热门: ['kinghwa','huiwen','wenkai','zhuque','xiaowei','marker','huokai','junjun'],
   宋明: ['songti','kinghwa','huiwen','yuangu','jinshu','nano','siyin','duanhei','clearsong','chillhuo','xinzhisong','notoserif'],
   楷仿: ['kaiti','wenkai','zhuque','huifang','huizheng','coopkai','chillkai','zhuokai','zhenkai'],
   黑圆: ['heiti','notosans','taipei','neoxihei','yunmo','jiangyuan','chillround','chillsemi','deyi'],
@@ -739,12 +742,22 @@ function fontCategory(ov, cat) {
 // report empty results, leaving a silent serif fallback in the export.
 const fontReady = new Set();
 const fontPending = new Set();
-function ensureFont(f, text) {
+function ensureFont(f, text, retry = false) {
   if (!f?.css || !f.fam) return;
   const sample = (text || '字').slice(0, 160);
   const key = f.fam + '|' + sample;
   if (fontReady.has(key) || fontPending.has(key)) return;
   let link = [...document.querySelectorAll('link[data-pkfont]')].find(l => l.dataset.pkfont === f.fam);
+  const reportFailure = () => {
+    if (isOpen() && FONTS[cur().fontKey]?.fam === f.fam) {
+      toast('warning', '字体「' + f.name + '」加载失败，暂用默认字形。可重新点击该字体重试。');
+    }
+  };
+  if (link?.dataset.loaded === 'error') {
+    if (!retry) return;
+    link.remove();
+    link = null;
+  }
   const load = () => {
     if (fontReady.has(key) || fontPending.has(key)) return;
     fontPending.add(key);
@@ -753,14 +766,29 @@ function ensureFont(f, text) {
         fontReady.add(key);
         if (isOpen()) schedule();
       }
-    }).catch(() => {}).finally(() => { fontPending.delete(key); });
+    }).catch(() => {
+      link.dataset.loaded = 'error';
+      reportFailure();
+    }).finally(() => { fontPending.delete(key); });
   };
   if (!link) {
     link = document.createElement('link');
     link.rel = 'stylesheet';
     link.href = f.css;
     link.dataset.pkfont = f.fam;
-    link.addEventListener('load', () => { link.dataset.loaded = '1'; load(); }, { once: true });
+    const stylesheetFailed = () => {
+      clearTimeout(timer);
+      if (link.dataset.loaded) return;
+      link.dataset.loaded = 'error';
+      reportFailure();
+    };
+    const timer = setTimeout(stylesheetFailed, 10000);
+    link.addEventListener('load', () => {
+      clearTimeout(timer);
+      link.dataset.loaded = '1';
+      load();
+    }, { once: true });
+    link.addEventListener('error', stylesheetFailed, { once: true });
     document.head.appendChild(link);
   } else if (link.dataset.loaded === '1') load();
   else link.addEventListener('load', load, { once: true });
@@ -855,14 +883,14 @@ async function cssExportFontFaces(page,p){
     return faces.filter(face=>face&&(total+=face.length)<=EXPORT_FONT_LIMIT).join('\n');
   }catch(_){return '';}
 }
-function fontStack(p) {
+function fontStack(p, retry = false) {
   const base = FONTS.songti.stack;
   if (p.fontKey === 'upload') {
     loadUploadFont();
     return fontUp.ok ? `"PKUploadFont",${base}` : base;
   }
   const f = FONTS[p.fontKey] || FONTS.songti;
-  ensureFont(f, [...new Set(st.chars)].join('') + sigLines(p).join(''));
+  ensureFont(f, [...new Set(st.chars)].join('') + sigLines(p).join(''), retry);
   return f.stack;
 }
 
@@ -3957,7 +3985,8 @@ ${ui.sl('上下', 'commentCropY', 0, 100, 1)}
           ${ui.sl('行距', 'lineHeight', 1.2, 3.2, 0.05)}
           ${ui.sl('字距', 'letterSpacing', 0, 20, 1)}
           ${ui.sl('边距', 'padX', 20, 240, 2)}
-          ${ui.tg('首行缩进', 'indent')}`, false)}
+          ${ui.tg('首行缩进', 'indent')}
+          <div class="pk-row pk-btns"><button type="button" class="pk-btn pk-ghost" data-act="typography-reset">恢复默认排版</button></div>`, false)}
         <div data-punch-only class="pk-punch-suite">
           ${ui.grp('挖孔与碎片', `
             <div class="pk-row pk-btns">
@@ -4416,7 +4445,10 @@ ${ui.sl('上下', 'commentCropY', 0, 100, 1)}
     }
     if (t.dataset.font) {
       if (t.dataset.font === 'upload' && (!fontUp.ok || cur().fontKey === 'upload')) { $('.pk-fontfile').click(); return; }
-      setKey('fontKey', t.dataset.font); if(!st.livePreview)panel(null); return;
+      setKey('fontKey', t.dataset.font);
+      fontStack(cur(), true);
+      if(!st.livePreview)panel(null);
+      return;
     }
     if (t.dataset.fold) { t.parentElement.classList.toggle('open'); queueFitSettingsView(); return; }
     if (t.dataset.tab) { panel(t.dataset.tab); return; }
@@ -4531,6 +4563,16 @@ ${ui.sl('上下', 'commentCropY', 0, 100, 1)}
     if (act === 'tpl-import') jsonIn.click();
     if (act === 'css-import') cssIn.click();
     if (act === 'css-example') download('data:text/css;charset=utf-8,'+encodeURIComponent(CSS_STARTER),'CSS模板.css');
+    if (act === 'typography-reset') {
+      const keys = ['fontKey', 'fontName', 'fontSize', 'lineHeight', 'letterSpacing', 'textAlign', 'padX', 'indent'];
+      for (const key of keys) p[key] = BASE[key];
+      persist();
+      keys.forEach(syncOne);
+      schedule(true);
+      historyPush('typography-reset');
+      toast('success', '已恢复默认排版');
+      return;
+    }
     // 只把颜色恢复成默认，其他设置不动
     if (act === 'palette-reset') { for (const key of PALETTE_KEYS) p[key] = BASE[key]; persist(); syncAll(); schedule(); historyPush('palette-reset'); }
     if (act === 'save') {
