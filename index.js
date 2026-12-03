@@ -3423,7 +3423,7 @@ const ui = {
       ${ui.sl('上下', k+'Y', 0, 100, 1)}
       <div class="pk-row pk-btns"><div class="pk-btn pk-ghost" data-imgreset="${k}"><i class="fa-solid fa-rotate-left"></i> 重置位置</div></div>
     </div>`}`,
-  grp: (title, body, open) => `<div class="pk-grp${open ? ' open' : ''}"><header data-fold="1"><span>${title}</span><i class="fa-solid fa-chevron-down pk-arrow"></i></header><div class="pk-grp-b">${body}</div></div>`,
+  grp: (title, body, open, action = '') => `<div class="pk-grp${open ? ' open' : ''}"><header data-fold="1"><span>${title}</span>${action}<i class="fa-solid fa-chevron-down pk-arrow"></i></header><div class="pk-grp-b">${body}</div></div>`,
 };
 
 function shapeThumb(shape) {
@@ -3985,8 +3985,7 @@ ${ui.sl('上下', 'commentCropY', 0, 100, 1)}
           ${ui.sl('行距', 'lineHeight', 1.2, 3.2, 0.05)}
           ${ui.sl('字距', 'letterSpacing', 0, 20, 1)}
           ${ui.sl('边距', 'padX', 20, 240, 2)}
-          ${ui.tg('首行缩进', 'indent')}
-          <div class="pk-row pk-btns"><button type="button" class="pk-btn pk-ghost" data-act="typography-reset">恢复默认排版</button></div>`, false)}
+          ${ui.tg('首行缩进', 'indent')}`, false, '<button type="button" class="pk-btn pk-ghost" style="margin-right:8px" data-act="typography-reset">恢复默认排版</button>')}
         <div data-punch-only class="pk-punch-suite">
           ${ui.grp('挖孔与碎片', `
             <div class="pk-row pk-btns">
