@@ -710,14 +710,14 @@ const FONTS = {
     upload: { name: '上传字体' },
   // Older saved templates may reference these keys; keep their definitions.
   xiaowei: { name: '站酷小薇', fam: 'ZCOOL XiaoWei', css: GF + 'ZCOOL+XiaoWei', stack: '"ZCOOL XiaoWei",serif', hidden: true },
-  mashan: { name: '马善政', fam: 'Ma Shan Zheng', css: GF + 'Ma+Shan+Zheng', stack: '"Ma Shan Zheng",cursive', hidden: true },
+  mashan: { name: '马善政', fam: 'Ma Shan Zheng', css: ZF(31), stack: '"Ma Shan Zheng",cursive', hidden: true },
   longcang: { name: '龙藏体', fam: 'Long Cang', css: GF + 'Long+Cang', stack: '"Long Cang",cursive', hidden: true },
   kuaile: { name: '快乐体', fam: 'ZCOOL KuaiLe', css: GF + 'ZCOOL+KuaiLe', stack: '"ZCOOL KuaiLe",sans-serif', hidden: true },
   notoseriftc: { name: '繁体明体', fam: 'Noto Serif TC', css: GF + 'Noto+Serif+TC:wght@400', stack: '"Noto Serif TC","Songti TC",serif', hidden: true },
   notosanstc: { name: '繁体黑体', fam: 'Noto Sans TC', css: GF + 'Noto+Sans+TC:wght@400', stack: '"Noto Sans TC","PingFang TC",sans-serif', hidden: true },
   qingke: { name: '青刻黄油', fam: 'ZCOOL QingKe HuangYou', css: GF + 'ZCOOL+QingKe+HuangYou', stack: '"ZCOOL QingKe HuangYou",sans-serif', hidden: true },
   zhigmang: { name: '志莽行书', fam: 'Zhi Mang Xing', css: GF + 'Zhi+Mang+Xing', stack: '"Zhi Mang Xing",cursive', hidden: true },
-  liujian: { name: '毛草体', fam: 'Liu Jian Mao Cao', css: GF + 'Liu+Jian+Mao+Cao', stack: '"Liu Jian Mao Cao",cursive', hidden: true },
+  liujian: { name: '毛草体', fam: 'Liu Jian Mao Cao', css: ZF(82), stack: '"Liu Jian Mao Cao",cursive', hidden: true },
   notoserifhk: { name: '港式明体', fam: 'Noto Serif HK', css: GF + 'Noto+Serif+HK:wght@400', stack: '"Noto Serif HK","Songti TC",serif', hidden: true },
 };
 // Each font appears in only its most useful groups; saved font keys remain supported.
@@ -763,15 +763,29 @@ function ensureFont(f, text, retry = false) {
         fontReady.add(key);
         if (isOpen()) schedule();
       }
-    }).catch(reportFailure).finally(() => { fontPending.delete(key); });
+    }).catch(() => {
+      link.dataset.loaded = 'error';
+      reportFailure();
+    }).finally(() => { fontPending.delete(key); });
   };
   if (!link) {
     link = document.createElement('link');
     link.rel = 'stylesheet';
     link.href = f.css;
     link.dataset.pkfont = f.fam;
-    link.addEventListener('load', () => { link.dataset.loaded = '1'; load(); }, { once: true });
-    link.addEventListener('error', () => { link.dataset.loaded = 'error'; reportFailure(); }, { once: true });
+    const stylesheetFailed = () => {
+      clearTimeout(timer);
+      if (link.dataset.loaded) return;
+      link.dataset.loaded = 'error';
+      reportFailure();
+    };
+    const timer = setTimeout(stylesheetFailed, 10000);
+    link.addEventListener('load', () => {
+      clearTimeout(timer);
+      link.dataset.loaded = '1';
+      load();
+    }, { once: true });
+    link.addEventListener('error', stylesheetFailed, { once: true });
     document.head.appendChild(link);
   } else if (link.dataset.loaded === '1') load();
   else link.addEventListener('load', load, { once: true });
