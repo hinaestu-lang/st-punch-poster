@@ -672,7 +672,6 @@ function imgOf(src) {
   return e.ok ? e.img : null;
 }
 
-const GF = 'https://fonts.googleapis.com/css2?display=swap&family=';
 const ZF = id => `https://fontsapi.zeoseven.com/${id}/main/result.css`;
 // Curated reading/poster fonts. Previous IDs stay below as hidden options,
 // so templates saved in older versions continue to render unchanged.
@@ -707,22 +706,26 @@ const FONTS = {
   chillround: { name: '寒蝉全圆', fam: '寒蝉全圆体', css: ZF(3), stack: '"寒蝉全圆体","PingFang SC",sans-serif' },
   chillsemi: { name: '寒蝉半圆', fam: '寒蝉半圆体', css: ZF(243), stack: '"寒蝉半圆体","PingFang SC",sans-serif' },
   deyi: { name: '得意黑', fam: 'Smiley Sans Oblique', css: ZF(92), stack: '"Smiley Sans Oblique","PingFang SC",sans-serif' },
-    upload: { name: '上传字体' },
+  xiaowei: { name: '站酷小薇', fam: 'ZCOOL XiaoWei', css: ZF(265), stack: '"ZCOOL XiaoWei",serif' },
+  marker: { name: '霞鹜漫黑', fam: 'LXGW Marker Gothic', css: ZF(134), stack: '"LXGW Marker Gothic","PingFang SC",sans-serif' },
+  huokai: { name: '寒蝉活楷', fam: 'ChillHuoKai', css: ZF(874), stack: '"ChillHuoKai","STKaiti",serif' },
+  junjun: { name: '荆南俊俊体', fam: '荆南俊俊体', css: ZF(297), stack: '"荆南俊俊体","PingFang SC",sans-serif' },
+  upload: { name: '上传字体' },
   // Older saved templates may reference these keys; keep their definitions.
-  xiaowei: { name: '站酷小薇', fam: 'ZCOOL XiaoWei', css: GF + 'ZCOOL+XiaoWei', stack: '"ZCOOL XiaoWei",serif', hidden: true },
   mashan: { name: '马善政', fam: 'Ma Shan Zheng', css: ZF(31), stack: '"Ma Shan Zheng",cursive', hidden: true },
-  longcang: { name: '龙藏体', fam: 'Long Cang', css: GF + 'Long+Cang', stack: '"Long Cang",cursive', hidden: true },
-  kuaile: { name: '快乐体', fam: 'ZCOOL KuaiLe', css: GF + 'ZCOOL+KuaiLe', stack: '"ZCOOL KuaiLe",sans-serif', hidden: true },
-  notoseriftc: { name: '繁体明体', fam: 'Noto Serif TC', css: GF + 'Noto+Serif+TC:wght@400', stack: '"Noto Serif TC","Songti TC",serif', hidden: true },
-  notosanstc: { name: '繁体黑体', fam: 'Noto Sans TC', css: GF + 'Noto+Sans+TC:wght@400', stack: '"Noto Sans TC","PingFang TC",sans-serif', hidden: true },
-  qingke: { name: '青刻黄油', fam: 'ZCOOL QingKe HuangYou', css: GF + 'ZCOOL+QingKe+HuangYou', stack: '"ZCOOL QingKe HuangYou",sans-serif', hidden: true },
-  zhigmang: { name: '志莽行书', fam: 'Zhi Mang Xing', css: GF + 'Zhi+Mang+Xing', stack: '"Zhi Mang Xing",cursive', hidden: true },
+  longcang: { name: '龙藏体', fam: 'Long Cang', css: ZF(249), stack: '"Long Cang",cursive', hidden: true },
+  kuaile: { name: '快乐体', fam: 'ZCOOL KuaiLe', css: ZF(47), stack: '"ZCOOL KuaiLe",sans-serif', hidden: true },
+  notoseriftc: { name: '繁体明体', fam: 'Noto Serif CJK', css: ZF(285), stack: '"Noto Serif CJK","Songti TC",serif', hidden: true },
+  notosanstc: { name: '繁体黑体', fam: 'Noto Sans CJK', css: ZF(69), stack: '"Noto Sans CJK","PingFang TC",sans-serif', hidden: true },
+  qingke: { name: '青刻黄油', fam: 'ZCOOL QingKe HuangYou', css: 'https://cdn.jsdelivr.net/npm/fontsource-zcool-qingke-huangyou@4.0.0/400.css', stack: '"ZCOOL QingKe HuangYou",sans-serif', hidden: true },
+  zhigmang: { name: '志莽行书', fam: 'Zhi Mang Xing', css: ZF(72), stack: '"Zhi Mang Xing",cursive', hidden: true },
   liujian: { name: '毛草体', fam: 'Liu Jian Mao Cao', css: ZF(82), stack: '"Liu Jian Mao Cao",cursive', hidden: true },
-  notoserifhk: { name: '港式明体', fam: 'Noto Serif HK', css: GF + 'Noto+Serif+HK:wght@400', stack: '"Noto Serif HK","Songti TC",serif', hidden: true },
+  notoserifhk: { name: '港式明体', fam: 'Noto Serif CJK', css: ZF(285), stack: '"Noto Serif CJK","Songti TC",serif', hidden: true },
 };
 // Each font appears in only its most useful groups; saved font keys remain supported.
 const FONT_CATS = {
   常用: ['songti','kinghwa','huiwen','notoserif','heiti','notosans','kaiti','wenkai','upload'],
+  热门: ['kinghwa','huiwen','wenkai','zhuque','xiaowei','marker','huokai','junjun'],
   宋明: ['songti','kinghwa','huiwen','yuangu','jinshu','nano','siyin','duanhei','clearsong','chillhuo','xinzhisong','notoserif'],
   楷仿: ['kaiti','wenkai','zhuque','huifang','huizheng','coopkai','chillkai','zhuokai','zhenkai'],
   黑圆: ['heiti','notosans','taipei','neoxihei','yunmo','jiangyuan','chillround','chillsemi','deyi'],
