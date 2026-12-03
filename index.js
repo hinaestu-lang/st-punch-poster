@@ -739,12 +739,22 @@ function fontCategory(ov, cat) {
 // report empty results, leaving a silent serif fallback in the export.
 const fontReady = new Set();
 const fontPending = new Set();
-function ensureFont(f, text) {
+function ensureFont(f, text, retry = false) {
   if (!f?.css || !f.fam) return;
   const sample = (text || '字').slice(0, 160);
   const key = f.fam + '|' + sample;
   if (fontReady.has(key) || fontPending.has(key)) return;
   let link = [...document.querySelectorAll('link[data-pkfont]')].find(l => l.dataset.pkfont === f.fam);
+  const reportFailure = () => {
+    if (isOpen() && FONTS[cur().fontKey]?.fam === f.fam) {
+      toast('warning', '字体「' + f.name + '」加载失败，暂用默认字形。可重新点击该字体重试。');
+    }
+  };
+  if (link?.dataset.loaded === 'error') {
+    if (!retry) return;
+    link.remove();
+    link = null;
+  }
   const load = () => {
     if (fontReady.has(key) || fontPending.has(key)) return;
     fontPending.add(key);
@@ -753,7 +763,7 @@ function ensureFont(f, text) {
         fontReady.add(key);
         if (isOpen()) schedule();
       }
-    }).catch(() => {}).finally(() => { fontPending.delete(key); });
+    }).catch(reportFailure).finally(() => { fontPending.delete(key); });
   };
   if (!link) {
     link = document.createElement('link');
@@ -761,6 +771,7 @@ function ensureFont(f, text) {
     link.href = f.css;
     link.dataset.pkfont = f.fam;
     link.addEventListener('load', () => { link.dataset.loaded = '1'; load(); }, { once: true });
+    link.addEventListener('error', () => { link.dataset.loaded = 'error'; reportFailure(); }, { once: true });
     document.head.appendChild(link);
   } else if (link.dataset.loaded === '1') load();
   else link.addEventListener('load', load, { once: true });
@@ -855,14 +866,14 @@ async function cssExportFontFaces(page,p){
     return faces.filter(face=>face&&(total+=face.length)<=EXPORT_FONT_LIMIT).join('\n');
   }catch(_){return '';}
 }
-function fontStack(p) {
+function fontStack(p, retry = false) {
   const base = FONTS.songti.stack;
   if (p.fontKey === 'upload') {
     loadUploadFont();
     return fontUp.ok ? `"PKUploadFont",${base}` : base;
   }
   const f = FONTS[p.fontKey] || FONTS.songti;
-  ensureFont(f, [...new Set(st.chars)].join('') + sigLines(p).join(''));
+  ensureFont(f, [...new Set(st.chars)].join('') + sigLines(p).join(''), retry);
   return f.stack;
 }
 
@@ -3957,7 +3968,8 @@ ${ui.sl('上下', 'commentCropY', 0, 100, 1)}
           ${ui.sl('行距', 'lineHeight', 1.2, 3.2, 0.05)}
           ${ui.sl('字距', 'letterSpacing', 0, 20, 1)}
           ${ui.sl('边距', 'padX', 20, 240, 2)}
-          ${ui.tg('首行缩进', 'indent')}`, false)}
+          ${ui.tg('首行缩进', 'indent')}
+          <div class="pk-row pk-btns"><button type="button" class="pk-btn pk-ghost" data-act="typography-reset">恢复默认排版</button></div>`, false)}
         <div data-punch-only class="pk-punch-suite">
           ${ui.grp('挖孔与碎片', `
             <div class="pk-row pk-btns">
@@ -4416,7 +4428,10 @@ ${ui.sl('上下', 'commentCropY', 0, 100, 1)}
     }
     if (t.dataset.font) {
       if (t.dataset.font === 'upload' && (!fontUp.ok || cur().fontKey === 'upload')) { $('.pk-fontfile').click(); return; }
-      setKey('fontKey', t.dataset.font); if(!st.livePreview)panel(null); return;
+      setKey('fontKey', t.dataset.font);
+      fontStack(cur(), true);
+      if(!st.livePreview)panel(null);
+      return;
     }
     if (t.dataset.fold) { t.parentElement.classList.toggle('open'); queueFitSettingsView(); return; }
     if (t.dataset.tab) { panel(t.dataset.tab); return; }
@@ -4531,6 +4546,16 @@ ${ui.sl('上下', 'commentCropY', 0, 100, 1)}
     if (act === 'tpl-import') jsonIn.click();
     if (act === 'css-import') cssIn.click();
     if (act === 'css-example') download('data:text/css;charset=utf-8,'+encodeURIComponent(CSS_STARTER),'CSS模板.css');
+    if (act === 'typography-reset') {
+      const keys = ['fontKey', 'fontName', 'fontSize', 'lineHeight', 'letterSpacing', 'textAlign', 'padX', 'indent'];
+      for (const key of keys) p[key] = BASE[key];
+      persist();
+      keys.forEach(syncOne);
+      schedule(true);
+      historyPush('typography-reset');
+      toast('success', '已恢复默认排版');
+      return;
+    }
     // 只把颜色恢复成默认，其他设置不动
     if (act === 'palette-reset') { for (const key of PALETTE_KEYS) p[key] = BASE[key]; persist(); syncAll(); schedule(); historyPush('palette-reset'); }
     if (act === 'save') {
